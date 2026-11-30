@@ -1640,6 +1640,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-hhft]');if
 });
 
 /* ---------- Separação (colar a tela do Meli) ---------- */
+const SEP_BM="javascript:(function()%7Bvar%20APP%3D'https%3A%2F%2Fkuehne2027.github.io%2FProdutividade-Labor%2F'%3Bif(window.__kn)%7BclearInterval(window.__kn.t)%3Bwindow.__kn.b.remove()%3Bwindow.__kn%3Dnull%3Balert('KN%3A%20envio%20autom%C3%A1tico%20parado.')%3Breturn%3B%7Dvar%20MIN%3D2%2Cw%3Dnull%2Cb%3Ddocument.createElement('div')%3Bb.style.cssText%3D'position%3Afixed%3Bright%3A14px%3Bbottom%3A14px%3Bz-index%3A99999%3Bbackground%3A%230b2a6b%3Bcolor%3A%23fff%3Bfont%3A700%2013px%20sans-serif%3Bpadding%3A10px%2014px%3Bborder-radius%3A10px%3Bbox-shadow%3A0%204px%2014px%20rgba(0%2C0%2C0%2C.3)%3Bcursor%3Apointer'%3Bb.title%3D'Clique%20para%20parar'%3Bb.onclick%3Dfunction()%7BclearInterval(window.__kn.t)%3Bb.remove()%3Bwindow.__kn%3Dnull%3B%7D%3Bdocument.body.appendChild(b)%3Bfunction%20janela()%7Btry%7Bif(w%26%26!w.closed)return%20w%3B%7Dcatch(e)%7B%7Dw%3Dwindow.open(''%2C'knlabor')%3Btry%7Bif(w%26%26w.location.href%3D%3D%3D'about%3Ablank')w.location%3DAPP%2B'%23separacao'%3B%7Dcatch(e)%7B%7Dreturn%20w%3B%7Dvar%20esp%3Dfunction(ms)%7Breturn%20new%20Promise(function(r)%7BsetTimeout(r%2Cms)%3B%7D)%3B%7D%3Bfunction%20abas()%7Bvar%20L%3D%5B%5D.slice.call(document.querySelectorAll('button%2Ca%2Cli%2C%5Brole%3Dtab%5D%2Cdiv%2Cspan%2Cp'))%3Breturn%20L.filter(function(e)%7Bvar%20t%3D(e.innerText%7C%7C'').trim()%3Breturn%20%2F%5EGrupo%5Cs%2B%5CS%2B%5Cs*%5B%7CI%5D%5Cs*%5Cd%7B1%2C2%7D%5Cs*%5CS%2B%24%2F.test(t)%26%26!%5B%5D.some.call(e.children%2Cfunction(c)%7Breturn%20%2F%5EGrupo%5Cs%2F.test((c.innerText%7C%7C'').trim())%3B%7D)%3B%7D)%3B%7Dfunction%20grupoDe(e)%7Bvar%20m%3D%2F%5EGrupo%5Cs%2B(%5CS%2B)%2F.exec((e.innerText%7C%7C'').trim())%3Breturn%20m%3Fm%5B1%5D%3A''%3B%7Dfunction%20ativa(A)%7Bvar%20a%3DA.find(function(e)%7Bvar%20s%3DgetComputedStyle(e)%3Breturn%20%2Frgb%5C(52%2C%20131%2C%20250%5C)%7C%233483fa%2Fi.test(s.color)%7C%7Ce.getAttribute('aria-selected')%3D%3D%3D'true'%7C%7C%2Factive%7Cselected%2Fi.test(e.className%7C%7C'')%3B%7D)%3Breturn%20a%7C%7CA%5B0%5D%3B%7Dasync%20function%20ciclo()%7Bb.textContent%3D'KN%20%E2%97%8F%20lendo%20a%20Separa%C3%A7%C3%A3o%E2%80%A6'%3Bvar%20A%3Dabas()%2Corig%3DA.length%3Fativa(A)%3Anull%2Cn%3D0%2Cj%3Djanela()%3B%20if(!j)%7Bb.textContent%3D'KN%20%E2%9A%A0%20libere%20pop-up%20para%20este%20site'%3Breturn%3B%7D%20if(!A.length)%7Bj.postMessage(%7Btype%3A'kn-sep'%2Cgrupo%3A''%2Ctxt%3Adocument.body.innerText%7D%2C'*')%3Bn%3D1%3B%7D%20for(var%20i%3D0%3Bi%3CA.length%3Bi%2B%2B)%7BA%3Dabas()%3Bvar%20e%3DA%5Bi%5D%3Bif(!e)continue%3Bvar%20g%3DgrupoDe(e)%3Be.click()%3Bawait%20esp(4000)%3Bj%3Djanela()%3Bj.postMessage(%7Btype%3A'kn-sep'%2Cgrupo%3Ag%2Ctxt%3Adocument.body.innerText%7D%2C'*')%3Bn%2B%2B%3B%7D%20if(orig)%7Bvar%20o%3Dabas().find(function(e)%7Breturn%20grupoDe(e)%3D%3D%3DgrupoDe(orig)%3B%7D)%3Bif(o)o.click()%3B%7D%20var%20h%3Dnew%20Date()%3Bb.textContent%3D'KN%20%E2%97%8F%20ao%20vivo%20%E2%80%94%20'%2Bn%2B'%20grupo(s)%20enviados%20%C3%A0s%20'%2BString(h.getHours()).padStart(2%2C'0')%2B'%3A'%2BString(h.getMinutes()).padStart(2%2C'0')%2B'%20(clique%20p%2F%20parar)'%3B%7Dwindow.__kn%3D%7Bb%3Ab%2Ct%3AsetInterval(ciclo%2CMIN*60000)%7D%3Bciclo()%3B%7D)()%3B";
 const SEP_GRUPO={AM1:'AM',AM:'AM',PM1:'PM',PM:'PM',CPM:'CPM',PM101:'SD',SD:'SD'};
 const sepN=v=>{if(v==null)return null;const t=String(v).replace(/\s|%/g,'');if(!t)return null;const n=t.includes(',')?Number(t.replace(/\./g,'').replace(',','.')):Number(t.replace(/\./g,''));return isFinite(n)?n:null;};
 function sepParse(txt){txt=String(txt||'').replace(/\r/g,'').replace(/[\u00a0\u202f]/g,' ');
@@ -1663,16 +1664,32 @@ function sepParse(txt){txt=String(txt||'').replace(/\r/g,'').replace(/[\u00a0\u2
   if(d.lista.length&&d.lista.every(r=>r.add!=null)){const a=d.lista.reduce((s,r)=>s+r.add,0),t=d.lista.reduce((s,r)=>s+r.tot,0);d.addRotas=a;d.totRotas=t;}
   return d;}
 function sepS(){if(!S.sep)S.sep={};return S.sep;}
-function sepAplicar(txt,cicloForcado){const d=sepParse(txt);
-  if(d.pacotes==null&&d.rotas==null&&!d.lista.length){toast('⚠ Não achei os dados da Separação nesse texto. Na tela da Separação aperte Ctrl+A, Ctrl+C e cole aqui.');return;}
-  const c=cicloForcado||d.ciclo||S.sepCiclo||S.cicloSel;d.hora=hhdAgora();d.data=hhdDataISO();
-  const P=sepS();P[c]=d;if(!S.sepHist)S.sepHist=[];S.sepHist.push({data:d.data,hora:d.hora,c,pacotes:d.pacotes,carrinho:d.carrinho,pCarrinho:d.pCarrinho,etiq:d.etiq});if(S.sepHist.length>400)S.sepHist.splice(0,S.sepHist.length-400);
-  S.sepCiclo=c;touch();render();toast('✅ Separação puxada — ciclo '+c+(d.grupo?' ('+d.grupo+')':'')+': '+fmt(d.pacotes)+' pacotes, '+(d.pCarrinho!=null?String(d.pCarrinho).replace('.',',')+'% no carrinho':'')+(d.lista.length?' · '+d.lista.length+' rotas':''));}
+function sepCalc(d){const P=d.pacotes,q=p=>P!=null&&p!=null?Math.round(P*p/100):null;
+  d.sorteado=q(d.pCarrinho);d.faltaEtq=q(d.pCaminho);d.faltaSort=q(d.pEstacao);d.prontoRota=q(d.pRota);d.etiquetado=P!=null&&d.faltaEtq!=null?P-d.faltaEtq:null;d.carrinho=d.sorteado;return d;}
+function sepAplicar(txt,cicloForcado,grupo,live){const d=sepCalc(sepParse(txt));
+  if(d.pacotes==null&&d.rotas==null&&!d.lista.length){if(!live)toast('⚠ Não achei os dados da Separação nesse texto. Na tela da Separação aperte Ctrl+A, Ctrl+C e cole aqui.');return;}
+  if(grupo)d.grupo=grupo;const c=cicloForcado||(grupo&&SEP_GRUPO[grupo])||d.ciclo||S.sepCiclo||S.cicloSel;if(!CICLOS.includes(c))return;
+  d.hora=hhdAgora();d.data=hhdDataISO();d.live=!!live;
+  const P=sepS();P[c]=d;if(!S.sepHist)S.sepHist=[];
+  const ult=S.sepHist.filter(x=>x.c===c).pop();if(!ult||ult.pacotes!==d.pacotes||ult.sorteado!==d.sorteado||ult.faltaEtq!==d.faltaEtq||!live)S.sepHist.push({data:d.data,hora:d.hora,c,pacotes:d.pacotes,etiquetado:d.etiquetado,faltaEtq:d.faltaEtq,sorteado:d.sorteado,faltaSort:d.faltaSort,pCarrinho:d.pCarrinho,carrinho:d.sorteado,etiq:d.etiq});
+  if(S.sepHist.length>600)S.sepHist.splice(0,S.sepHist.length-600);
+  if(S.sepVol!==false&&d.pacotes!=null){if(!S.volume)S.volume={};if(!S.volume[c])S.volume[c]={etq:null,pesca:null,nsaca:0};S.volume[c].etq=d.pacotes;S.volume[c].pesca=d.pacotes;}
+  let hh='';if(S.sepAuto!==false)hh=sepAutoHH(c,d);
+  if(live)S.sepLive={at:d.hora,data:d.data};
+  if(!live)S.sepCiclo=c;touch();
+  const ae=document.activeElement;if(!live||!(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT')))render();
+  if(!live)toast('✅ Separação puxada — ciclo '+c+(d.grupo?' ('+d.grupo+')':'')+': volume '+fmt(d.pacotes)+' · sorteado '+fmt(d.sorteado)+' · falta etiquetar '+fmt(d.faltaEtq)+' · falta sortear '+fmt(d.faltaSort)+hh);}
+function sepFaixaExata(c,k){const rows=hhRows(c,k);const n=mins(hhdAgora());return rows.findIndex(r=>r.ini&&r.fim&&mins(r.ini)<=n&&n<mins(r.fim));}
+function sepAcum(c,k,i,valor){const rows=hhRows(c,k);let prev=0;for(let j=0;j<i;j++){const v=num(rows[j].real);if(v!=null)prev+=v;}rows[i].lido=valor;rows[i].real=i>0&&prev>0?valor-prev:valor;}
+function sepAutoHH(c,d){if(hhAuto(c))hhSync(c);let out='';
+  const is=sepFaixaExata(c,'sort');if(is>=0&&d.sorteado!=null){sepAcum(c,'sort',is,d.sorteado);out+=' · HH Sorting '+hhRows(c,'sort')[is].ini;}
+  const ie=sepFaixaExata(c,'etq');if(ie>=0&&d.etiquetado!=null){sepAcum(c,'etq',ie,d.etiquetado);out+=' · HH Etiq. '+hhRows(c,'etq')[ie].ini;}
+  return out;}
 function sepFaixaAgora(c){if(hhAuto(c))hhSync(c);const rows=hhRows(c,'sort');const n=mins(hhdAgora());let k=rows.findIndex(r=>r.ini&&r.fim&&mins(r.ini)<=n&&n<mins(r.fim));
   if(k<0){rows.forEach((r,i)=>{if(r.ini&&mins(r.ini)<=n)k=i;});}return k<0?0:k;}
 function sepLancar(c,i,valor){if(hhAuto(c))hhSync(c);const rows=hhRows(c,'sort');if(!rows[i]){toast('Faixa não encontrada.');return;}
   let prev=0;for(let j=0;j<i;j++){const v=num(rows[j].real);if(v!=null)prev+=v;}
-  rows[i].lido=valor;rows[i].real=i>0&&prev>0?valor-prev:valor;touch();render();
+  sepAcum(c,'sort',i,valor);touch();render();
   toast('➜ Hora a Hora '+c+' · faixa '+(rows[i].ini||'')+'–'+(rows[i].fim||'')+': lido '+fmt(valor)+(i>0&&prev>0?' − '+fmt(prev)+' = '+fmt(rows[i].real)+' na hora':''));}
 function vSep(){const P=sepS();const c=S.sepCiclo&&CICLOS.includes(S.sepCiclo)?S.sepCiclo:S.cicloSel;const d=P[c];
   const segC=`<span class="seg">${CICLOS.map(k=>`<button data-sepc="${k}" class="${k===c?'on':''}">${k}${P[k]?' ✓':''}</button>`).join('')}</span>`;
@@ -1680,22 +1697,30 @@ function vSep(){const P=sepS();const c=S.sepCiclo&&CICLOS.includes(S.sepCiclo)?S
    <div class="row" style="gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${segC}<span class="note" style="margin:0">O ciclo é reconhecido sozinho pelo nome das rotas (AM1 → AM, PM1 → PM, CPM → CPM, PM101 → SD).</span></div>
    <textarea id="sepIn" rows="3" placeholder="Na tela da Separação: clique na aba do grupo, aperte Ctrl+A e Ctrl+C. Depois clique aqui e aperte Ctrl+V." style="width:100%;height:84px;min-height:84px;resize:vertical;font:600 14px Inter,sans-serif;padding:14px;border:2px dashed #3483fa;border-radius:12px;background:#f5f9ff"></textarea>
    <div class="note">Cole a tela inteira — o app pega rotas, containers, pacotes, % no carrinho, etiquetados e a lista das rotas. Pode colar de novo a qualquer hora para atualizar.</div></div>`;
+  h+=sepLiveCard()+sepResumoCiclos();
   if(!d){h+=`<div class="card"><div class="note" style="text-align:center;padding:20px">Nenhuma Separação colada ainda para o ciclo <b>${c}</b>.</div></div>`;return h;}
   const pctx=(p)=>p==null?'–':String(p).replace('.',',')+'%';const qtd=(p)=>d.pacotes!=null&&p!=null?fmt(Math.round(d.pacotes*p/100)):'–';
   h+=`<div class="kpis">
    <div class="kpi etq"><div class="l">Rotas totais</div><div class="v">${fmt(d.rotas)}</div><div class="s">${d.otim!=null?fmt(d.otim)+' otimizadas':''}${d.grupo?' · grupo '+esc(d.grupo):''}</div></div>
    <div class="kpi sor"><div class="l">Containers</div><div class="v">${fmt(d.containers)}</div><div class="s">em uso ${fmt(d.emUso)} · encerrados ${fmt(d.encerrado)} · sem atribuir ${fmt(d.sacasSem)} · prontos ${fmt(d.pronto)}</div></div>
-   <div class="kpi pes"><div class="l">Pacotes</div><div class="v">${fmt(d.pacotes)}</div><div class="s">etiquetados ${pctx(d.etiq)}</div></div>
-   <div class="kpi gold"><div class="l">No carrinho (sorting)</div><div class="v">${d.carrinho!=null?fmt(d.carrinho):'–'}</div><div class="s">${pctx(d.pCarrinho)} dos pacotes</div></div>
-   <div class="kpi"><div class="l">Atualizado</div><div class="v" style="font-size:24px">${esc(d.atual||d.hora)}</div><div class="s">colado às ${esc(d.hora)} · ${hhdDataBR(d.data)}</div></div></div>`;
+   <div class="kpi pes"><div class="l">Volumetria do dia</div><div class="v">${fmt(d.pacotes)}</div><div class="s">${S.sepVol!==false?'✓ preenchida no Resumo':'pacotes do grupo'} · etiquetados ${pctx(d.etiq)}</div></div>
+   <div class="kpi"><div class="l">Atualizado</div><div class="v" style="font-size:24px">${esc(d.atual||d.hora)}</div><div class="s">${d.live?'🟢 ao vivo':'colado'} às ${esc(String(d.hora).slice(0,5))} · ${hhdDataBR(d.data)}</div></div></div>
+  <div class="kpis">
+   <div class="kpi etq"><div class="l">Etiquetado</div><div class="v">${fmt(d.etiquetado)}</div><div class="s">volume − a caminho da estação</div></div>
+   <div class="kpi sor"><div class="l">Falta etiquetar</div><div class="v neg">${fmt(d.faltaEtq)}</div><div class="s">a caminho da estação · ${pctx(d.pCaminho)}</div></div>
+   <div class="kpi gold"><div class="l">Sorteado</div><div class="v pos">${fmt(d.sorteado)}</div><div class="s">no carrinho · ${pctx(d.pCarrinho)}</div></div>
+   <div class="kpi pes"><div class="l">Falta sortear</div><div class="v neg">${fmt(d.faltaSort)}</div><div class="s">na estação · ${pctx(d.pEstacao)}</div></div>
+   <div class="kpi"><div class="l">Pronto para a rota</div><div class="v">${fmt(d.prontoRota)}</div><div class="s">${pctx(d.pRota)}</div></div></div>`;
   h+=`<div class="gout"><div class="card"><h2>📦 Onde estão os pacotes</h2><div class="tw"><table><thead><tr><th style="text-align:left">Status</th><th>%</th><th>Pacotes</th></tr></thead><tbody>
-   ${[['🔵 No carrinho',d.pCarrinho],['🟢 Pronto para a rota',d.pRota],['🟠 Caminho para a estação',d.pCaminho],['⚪ Na estação',d.pEstacao]].map(([l,p])=>`<tr><td style="text-align:left"><b>${l}</b></td><td class="num">${pctx(p)}</td><td class="num">${qtd(p)}</td></tr>`).join('')}
+   ${[['🔵 No carrinho — sorteado',d.pCarrinho],['🟢 Pronto para a rota',d.pRota],['🟠 Caminho para a estação — falta etiquetar',d.pCaminho],['⚪ Na estação — falta sortear',d.pEstacao]].map(([l,p])=>`<tr><td style="text-align:left"><b>${l}</b></td><td class="num">${pctx(p)}</td><td class="num">${qtd(p)}</td></tr>`).join('')}
    </tbody></table></div><div class="note">Quantidade = pacotes × % da tela (pode variar ±1 por arredondamento).</div></div>`;
   if(hhAuto(c))hhSync(c);const rows=hhRows(c,'sort').map((r,i)=>({r,i})).filter(x=>x.r.ini);const fx=S.sepFaixa!=null&&rows.some(x=>x.i===S.sepFaixa)?S.sepFaixa:sepFaixaAgora(c);
   h+=`<div class="card"><h2>➜ Lançar no Hora a Hora <span class="tag">Sorting · ciclo ${c}</span></h2>
    ${rows.length?`<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><label style="font-weight:700">Faixa <select id="sepFaixa" class="gsel" style="width:auto">${rows.map(x=>`<option value="${x.i}" ${x.i===fx?'selected':''}>${x.r.ini}–${x.r.fim||''}${x.r.real!=null?' (já tem '+fmt(x.r.real)+')':''}</option>`).join('')}</select></label>
    <button class="btn gold" data-act="sep-lancar" ${d.carrinho==null?'disabled':''}>Lançar ${d.carrinho!=null?fmt(d.carrinho):'–'} no carrinho</button></div>
-   <div class="note">O "No carrinho" é acumulado do ciclo. Igual quando você digita: a partir da 2ª faixa o app tira o que já foi lançado nas faixas anteriores e grava só o real da hora.</div>`:`<div class="note">O Hora a Hora do ciclo ${c} ainda não tem faixas de Sorting.</div>`}</div></div>`;
+   <div class="note">O "Sorteado" é acumulado do ciclo. Igual quando você digita: a partir da 2ª faixa o app tira o que já foi lançado nas faixas anteriores e grava só o real da hora.</div>
+   <label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:8px;width:auto"><input type="checkbox" id="sepAuto" style="width:18px;height:18px;min-width:0" ${S.sepAuto!==false?'checked':''}> Lançar sozinho na faixa do horário atual (Sorting = sorteado · Etiquetagem = etiquetado)</label>
+   <label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:4px;width:auto"><input type="checkbox" id="sepVol" style="width:18px;height:18px;min-width:0" ${S.sepVol!==false?'checked':''}> Preencher a volumetria do dia (Resumo) com os pacotes</label>`:`<div class="note">O Hora a Hora do ciclo ${c} ainda não tem faixas de Sorting.</div>`}</div></div>`;
   if(d.lista.length){const F=S.sepF||(S.sepF={so:false,q:''});const q=colNorm(F.q||'');
     let L=d.lista.map(r=>({...r,pct:r.tot?Math.round(r.add/r.tot*100):null,falta:r.tot!=null?r.tot-r.add:null}));
     const ondas=[...new Set(L.map(r=>r.onda))].sort((a,b)=>a-b);
@@ -1713,12 +1738,26 @@ function vSep(){const P=sepS();const c=S.sepCiclo&&CICLOS.includes(S.sepCiclo)?S
   const Hs=(S.sepHist||[]).filter(x=>x.c===c&&x.data===hhdDataISO()).slice(-12).reverse();
   if(Hs.length>1)h+=`<div class="card"><h2>🕒 Colagens de hoje — ciclo ${c}</h2><div class="tw"><table><thead><tr><th>Hora</th><th>Pacotes</th><th>No carrinho</th><th>%</th><th>Etiquetados</th></tr></thead><tbody>${Hs.map(x=>`<tr><td class="num">${esc(x.hora)}</td><td class="num">${fmt(x.pacotes)}</td><td class="num">${fmt(x.carrinho)}</td><td class="num">${pctx(x.pCarrinho)}</td><td class="num">${pctx(x.etiq)}</td></tr>`).join('')}</tbody></table></div></div>`;
   return h;}
+function sepLiveCard(){const L=S.sepLive;const ok=L&&L.data===hhdDataISO();
+  return `<div class="card"><h2>🟢 Tempo real <span class="tag">${ok?'última atualização às '+esc(String(L.at).slice(0,5)):'ainda não conectado hoje'}</span></h2>
+   <div class="row" style="gap:14px;align-items:center;flex-wrap:wrap"><a class="btn gold" href="${SEP_BM}" data-act="sep-bm" draggable="true" title="Arraste para a barra de favoritos" style="cursor:grab">⭐ KN Separação ao vivo</a><button class="btn light" data-act="sep-bm-copiar">Copiar código do favorito</button></div>
+   <div class="note"><b>Uma vez só:</b> arraste o botão amarelo para a <b>barra de favoritos</b> do Chrome (ou crie um favorito e cole o código no lugar do endereço).<br>
+   <b>Todo dia:</b> deixe este app aberto (link do GitHub), abra a tela da <b>Separação</b> e clique no favorito <b>KN Separação ao vivo</b>. A cada 2 minutos ele passa por todos os grupos (AM1, CPM, PM1, PM101) e manda os números para cá — volumetria, etiquetado, falta etiquetar, sorteado e falta sortear de cada ciclo, e lança no Hora a Hora. Para parar, clique no aviso azul no canto da tela da Separação.<br>
+   Se o Chrome bloquear o pop-up na primeira vez, clique em "permitir pop-ups" para envios.adminml.com. Só funciona pelo link do GitHub (não pelo link do Claude).</div></div>`;}
+function sepResumoCiclos(){const P=sepS();const hj=hhdDataISO();const cs=CICLOS.filter(c=>P[c]&&P[c].data===hj);if(!cs.length)return '';
+  return `<div class="card"><h2>📊 Por ciclo — hoje</h2><div class="tw"><table><thead><tr><th style="text-align:left">Ciclo</th><th>Grupo</th><th>Atualizado</th><th>Volumetria</th><th>Etiquetado</th><th>Falta etiquetar</th><th>Sorteado</th><th>Falta sortear</th><th>% sorteado</th></tr></thead><tbody>
+   ${cs.map(c=>{const d=P[c];const p=d.pacotes?Math.round(d.sorteado/d.pacotes*1000)/10:null;return `<tr><td style="text-align:left"><b>${c}</b></td><td>${esc(d.grupo||'—')}</td><td class="num">${esc(String(d.hora).slice(0,5))}${d.live?' 🟢':''}</td><td class="num"><b>${fmt(d.pacotes)}</b></td><td class="num">${fmt(d.etiquetado)}</td><td class="num neg">${fmt(d.faltaEtq)}</td><td class="num pos">${fmt(d.sorteado)}</td><td class="num neg">${fmt(d.faltaSort)}</td><td><div class="sepbar"><i style="width:${p||0}%"></i><span>${p==null?'–':String(p).replace('.',',')+'%'}</span></div></td></tr>`;}).join('')}
+   </tbody></table></div></div>`;}
+window.addEventListener('message',e=>{const o=String(e.origin||'');if(!/(adminml|mercadoli[bv]re|mercadolivre)\.com/.test(o))return;const m=e.data;if(!m||m.type!=='kn-sep'||!m.txt)return;try{sepAplicar(m.txt,null,m.grupo||'',true);}catch(err){console.warn(err);}});
 document.addEventListener('paste',e=>{if(tab!=='separacao')return;const t=e.target;if(t&&t.id!=='sepIn'&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
   const txt=(e.clipboardData||window.clipboardData).getData('text');if(!txt)return;e.preventDefault();sepAplicar(txt);});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sepc]');if(b){S.sepCiclo=b.dataset.sepc;S.sepFaixa=null;touch();render();return;}
+  if(e.target.closest('[data-act="sep-bm"]')){e.preventDefault();toast('Arraste este botão para a barra de favoritos (não precisa clicar aqui).');return;}
+  if(e.target.closest('[data-act="sep-bm-copiar"]')){const t=SEP_BM;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Código copiado. Crie um favorito e cole no campo do endereço (URL).')).catch(()=>modal(`<h3>Código do favorito</h3><textarea style="width:100%;height:200px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn light" data-close>Fechar</button></div>`));return;}
   const a=e.target.closest('[data-act="sep-lancar"]');if(a){const c=S.sepCiclo&&CICLOS.includes(S.sepCiclo)?S.sepCiclo:S.cicloSel;const d=sepS()[c];const sel=$('#sepFaixa');if(d&&d.carrinho!=null&&sel)sepLancar(c,+sel.value,d.carrinho);}});
-document.addEventListener('change',e=>{if(e.target.id==='sepFaixa'){S.sepFaixa=+e.target.value;}if(e.target.id==='sepSo'){(S.sepF=S.sepF||{}).so=e.target.checked;touch();render();}});
+document.addEventListener('change',e=>{if(e.target.id==='sepFaixa'){S.sepFaixa=+e.target.value;}if(e.target.id==='sepAuto'){S.sepAuto=e.target.checked;touch();}if(e.target.id==='sepVol'){S.sepVol=e.target.checked;touch();render();}if(e.target.id==='sepSo'){(S.sepF=S.sepF||{}).so=e.target.checked;touch();render();}});
 document.addEventListener('input',e=>{if(e.target.id==='sepQ'){(S.sepF=S.sepF||{so:false}).q=e.target.value;clearTimeout(window._sepq);window._sepq=setTimeout(()=>{render();const b=$('#sepQ');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length);}},250);}});
+
 
 const VIEWS={separacao:vSep,dashboard:vDash,ciclo:vCiclo,resumo:vResumo,horahora:vHH,justificativas:vJust,controle:vControle,pd:vPD,handheld:vHandheld,hhdhist:vHhdHist,dashhh:()=>vDashHH(S.dashCiclo&&CICLOS.includes(S.dashCiclo)?S.dashCiclo:S.cicloSel)};
 function elKey(el){if(!el||el.tagName!=='INPUT')return null;for(const a of ['p','vol','h','corpick','justopc','glig'])if(el.dataset[a]!=null)return '[data-'+a+'="'+el.dataset[a]+'"]'+(a==='h'?'[data-j="'+el.dataset.j+'"]':'');return null;}
