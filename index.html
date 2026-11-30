@@ -425,6 +425,7 @@ body.dark{background:#0e3f80!important}
 .coldet>summary{cursor:pointer;list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px}.coldet>summary::-webkit-details-marker{display:none}.coldet[open]>summary{margin-bottom:8px}
 .hhdin{display:flex;gap:6px;align-items:stretch}.hhdin input{flex:1;min-width:0}.hhdin .btn{font-size:20px;padding:0 14px}
 .hhdlista{font-size:12px;color:var(--mute);font-weight:600}.hhdlista a{color:#3483fa;text-decoration:none}
+.sepbar{position:relative;height:18px;min-width:90px;background:#e8eef9;border-radius:9px;overflow:hidden}.sepbar i{position:absolute;left:0;top:0;bottom:0;background:#3483fa;border-radius:9px}.sepbar span{position:relative;font:800 11px Inter,sans-serif;line-height:18px;color:#0b2a6b}
 input.hhdqtd.sm{font-size:16px!important;width:78px;padding:1px 6px!important;font-weight:700!important}
 .hhdtot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #hhdQtdViva{display:inline-block}
@@ -460,7 +461,7 @@ input.hhdqtd{font-size:30px!important;font-weight:500!important;width:120px;padd
 const CICLOS=['AM','PM','SD','CPM'];
 const ORD=[0,1,2,3,4,5,8,6,7];
 const OUTH=['VUC','Inb.','Mov.','Gol.','Pós-sort.','Exp. CPM','Férias','ABS','Almoço'];
-const TABS=[['dashboard','Dashboard'],['ciclo','Ciclo'],['resumo','Resumo'],['horahora','Hora a Hora'],['dashhh','Dashboard Hora a Hora'],['handheld','Controle de Handheld'],['hhdhist','Histórico Handheld'],['justificativas','Justificativas'],['controle','Controle de Produtividade'],['pd','PD — Previsão']];
+const TABS=[['dashboard','Dashboard'],['ciclo','Ciclo'],['resumo','Resumo'],['horahora','Hora a Hora'],['dashhh','Dashboard Hora a Hora'],['separacao','Separação (Meli)'],['handheld','Controle de Handheld'],['hhdhist','Histórico Handheld'],['justificativas','Justificativas'],['controle','Controle de Produtividade'],['pd','PD — Previsão']];
 let S=JSON.parse(document.getElementById('app-state').textContent);
 const LS='kn-labor-produtividade-v1';
 try{const d=localStorage.getItem(LS);if(d){const o=JSON.parse(d);if(o&&o._savedAt&&(!S._savedAt||o._savedAt>S._savedAt))S=o;}}catch(e){}
@@ -1638,7 +1639,88 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-hhft]');if
   if(e.target.closest('#hhfDelOk')&&window._hhfDelIds){const ids=window._hhfDelIds;window._hhfDelIds=null;S.hhdHist=hhdHist().filter(m=>!ids.has(m));const c=document.querySelector('#modalBox [data-close]');if(c)c.click();touch();render();toast('Registros excluídos do histórico.');}
 });
 
-const VIEWS={dashboard:vDash,ciclo:vCiclo,resumo:vResumo,horahora:vHH,justificativas:vJust,controle:vControle,pd:vPD,handheld:vHandheld,hhdhist:vHhdHist,dashhh:()=>vDashHH(S.dashCiclo&&CICLOS.includes(S.dashCiclo)?S.dashCiclo:S.cicloSel)};
+/* ---------- Separação (colar a tela do Meli) ---------- */
+const SEP_GRUPO={AM1:'AM',AM:'AM',PM1:'PM',PM:'PM',CPM:'CPM',PM101:'SD',SD:'SD'};
+const sepN=v=>{if(v==null)return null;const t=String(v).replace(/\s|%/g,'');if(!t)return null;const n=t.includes(',')?Number(t.replace(/\./g,'').replace(',','.')):Number(t.replace(/\./g,''));return isFinite(n)?n:null;};
+function sepParse(txt){txt=String(txt||'').replace(/\r/g,'').replace(/[\u00a0\u202f]/g,' ');
+  const g=(re)=>{const m=re.exec(txt);return m?sepN(m[1]):null;};
+  const pc=(lab)=>{const m=new RegExp(lab+'[\\s:\\t]*([\\d.,]+)\\s*%','i').exec(txt);return m?sepN(m[1]):null;};
+  const d={rotas:g(/Rotas totais\s*([\d.]+)/i),containers:g(/Containers\s*\n?\s*([\d.]+)/i),
+    sacasSem:g(/Sacas sem atribuir\s*([\d.]+)/i),pronto:g(/Pronto para usar\s*([\d.]+)/i),emUso:g(/Em uso\s*([\d.]+)/i),encerrado:g(/Encerrado\s*([\d.]+)/i),
+    pacotes:g(/Pacotes\s*\n?\s*([\d.]+)(?!\s*pacotes)/i),
+    pCarrinho:pc('No carrinho'),pRota:pc('Pronto para a rota'),pCaminho:pc('Caminho para a esta[cç][aã]o'),pEstacao:pc('Na esta[cç][aã]o'),
+    etiq:(()=>{const m=/Produtos etiquetados[\s\S]{0,60}?([\d.,]+)\s*%/i.exec(txt);return m?sepN(m[1]):null;})(),
+    otim:g(/([\d.]+)\s*rotas otimizadas/i),
+    atual:(()=>{const m=/[ÚU]ltima atualiza[cç][aã]o\s*([0-9]{1,2}:[0-9]{2}\s*(?:am|pm)?)/i.exec(txt);return m?m[1].trim():'';})()};
+  const re=/([A-Z]{2,4}\d{0,3}_[A-Z0-9]+)\s*\|?\s*Onda\s*(\d+)/g;const hits=[];let m;while((m=re.exec(txt)))hits.push({i:m.index,end:re.lastIndex,rota:m[1],onda:+m[2]});
+  d.lista=hits.map((h,k)=>{const seg=txt.slice(h.end,k+1<hits.length?hits[k+1].i:txt.length);
+    const pr=/(\d+)\s*\/\s*(\d+)\s*pacotes adicionados/i.exec(seg),ga=/(\d+)\s*em gaiolas\s*\|?\s*(\d+)\s*em sacas/i.exec(seg),
+      cam=/(\d+)\s*a caminho da esta/i.exec(seg),est=/(\d+)\s*na esta[cç][aã]o/i.exec(seg),vai=/Vai para\s*([^\n]+)/i.exec(seg),
+      cont=/(?:^|\n)\s*([A-Z]{1,2}\d{1,3})\s*(?:\n|$)/.exec(seg),es=seg.match(/(Em uso|Encerrad[oa]|Pronto para usar|Sem atribuir|Pronto para a rota)/gi);
+    return {rota:h.rota,onda:h.onda,transp:vai?vai[1].trim():'',cont:cont?cont[1]:'',add:pr?+pr[1]:null,tot:pr?+pr[2]:null,gaiolas:ga?+ga[1]:null,sacas:ga?+ga[2]:null,cam:cam?+cam[1]:null,est:est?+est[1]:null,estado:es?es[es.length-1]:''};});
+  const pref=d.lista.length?d.lista[0].rota.split('_')[0]:null;d.grupo=pref;d.ciclo=pref&&SEP_GRUPO[pref]?SEP_GRUPO[pref]:null;
+  if(d.pacotes!=null&&d.pCarrinho!=null)d.carrinho=Math.round(d.pacotes*d.pCarrinho/100);
+  if(d.lista.length&&d.lista.every(r=>r.add!=null)){const a=d.lista.reduce((s,r)=>s+r.add,0),t=d.lista.reduce((s,r)=>s+r.tot,0);d.addRotas=a;d.totRotas=t;}
+  return d;}
+function sepS(){if(!S.sep)S.sep={};return S.sep;}
+function sepAplicar(txt,cicloForcado){const d=sepParse(txt);
+  if(d.pacotes==null&&d.rotas==null&&!d.lista.length){toast('⚠ Não achei os dados da Separação nesse texto. Na tela da Separação aperte Ctrl+A, Ctrl+C e cole aqui.');return;}
+  const c=cicloForcado||d.ciclo||S.sepCiclo||S.cicloSel;d.hora=hhdAgora();d.data=hhdDataISO();
+  const P=sepS();P[c]=d;if(!S.sepHist)S.sepHist=[];S.sepHist.push({data:d.data,hora:d.hora,c,pacotes:d.pacotes,carrinho:d.carrinho,pCarrinho:d.pCarrinho,etiq:d.etiq});if(S.sepHist.length>400)S.sepHist.splice(0,S.sepHist.length-400);
+  S.sepCiclo=c;touch();render();toast('✅ Separação puxada — ciclo '+c+(d.grupo?' ('+d.grupo+')':'')+': '+fmt(d.pacotes)+' pacotes, '+(d.pCarrinho!=null?String(d.pCarrinho).replace('.',',')+'% no carrinho':'')+(d.lista.length?' · '+d.lista.length+' rotas':''));}
+function sepFaixaAgora(c){if(hhAuto(c))hhSync(c);const rows=hhRows(c,'sort');const n=mins(hhdAgora());let k=rows.findIndex(r=>r.ini&&r.fim&&mins(r.ini)<=n&&n<mins(r.fim));
+  if(k<0){rows.forEach((r,i)=>{if(r.ini&&mins(r.ini)<=n)k=i;});}return k<0?0:k;}
+function sepLancar(c,i,valor){if(hhAuto(c))hhSync(c);const rows=hhRows(c,'sort');if(!rows[i]){toast('Faixa não encontrada.');return;}
+  let prev=0;for(let j=0;j<i;j++){const v=num(rows[j].real);if(v!=null)prev+=v;}
+  rows[i].lido=valor;rows[i].real=i>0&&prev>0?valor-prev:valor;touch();render();
+  toast('➜ Hora a Hora '+c+' · faixa '+(rows[i].ini||'')+'–'+(rows[i].fim||'')+': lido '+fmt(valor)+(i>0&&prev>0?' − '+fmt(prev)+' = '+fmt(rows[i].real)+' na hora':''));}
+function vSep(){const P=sepS();const c=S.sepCiclo&&CICLOS.includes(S.sepCiclo)?S.sepCiclo:S.cicloSel;const d=P[c];
+  const segC=`<span class="seg">${CICLOS.map(k=>`<button data-sepc="${k}" class="${k===c?'on':''}">${k}${P[k]?' ✓':''}</button>`).join('')}</span>`;
+  let h=`<div class="card"><h2>📋 Separação — colar a tela do Meli <span class="tag">envios.adminml.com › Separação</span></h2>
+   <div class="row" style="gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${segC}<span class="note" style="margin:0">O ciclo é reconhecido sozinho pelo nome das rotas (AM1 → AM, PM1 → PM, CPM → CPM, PM101 → SD).</span></div>
+   <textarea id="sepIn" rows="3" placeholder="Na tela da Separação: clique na aba do grupo, aperte Ctrl+A e Ctrl+C. Depois clique aqui e aperte Ctrl+V." style="width:100%;height:84px;min-height:84px;resize:vertical;font:600 14px Inter,sans-serif;padding:14px;border:2px dashed #3483fa;border-radius:12px;background:#f5f9ff"></textarea>
+   <div class="note">Cole a tela inteira — o app pega rotas, containers, pacotes, % no carrinho, etiquetados e a lista das rotas. Pode colar de novo a qualquer hora para atualizar.</div></div>`;
+  if(!d){h+=`<div class="card"><div class="note" style="text-align:center;padding:20px">Nenhuma Separação colada ainda para o ciclo <b>${c}</b>.</div></div>`;return h;}
+  const pctx=(p)=>p==null?'–':String(p).replace('.',',')+'%';const qtd=(p)=>d.pacotes!=null&&p!=null?fmt(Math.round(d.pacotes*p/100)):'–';
+  h+=`<div class="kpis">
+   <div class="kpi etq"><div class="l">Rotas totais</div><div class="v">${fmt(d.rotas)}</div><div class="s">${d.otim!=null?fmt(d.otim)+' otimizadas':''}${d.grupo?' · grupo '+esc(d.grupo):''}</div></div>
+   <div class="kpi sor"><div class="l">Containers</div><div class="v">${fmt(d.containers)}</div><div class="s">em uso ${fmt(d.emUso)} · encerrados ${fmt(d.encerrado)} · sem atribuir ${fmt(d.sacasSem)} · prontos ${fmt(d.pronto)}</div></div>
+   <div class="kpi pes"><div class="l">Pacotes</div><div class="v">${fmt(d.pacotes)}</div><div class="s">etiquetados ${pctx(d.etiq)}</div></div>
+   <div class="kpi gold"><div class="l">No carrinho (sorting)</div><div class="v">${d.carrinho!=null?fmt(d.carrinho):'–'}</div><div class="s">${pctx(d.pCarrinho)} dos pacotes</div></div>
+   <div class="kpi"><div class="l">Atualizado</div><div class="v" style="font-size:24px">${esc(d.atual||d.hora)}</div><div class="s">colado às ${esc(d.hora)} · ${hhdDataBR(d.data)}</div></div></div>`;
+  h+=`<div class="gout"><div class="card"><h2>📦 Onde estão os pacotes</h2><div class="tw"><table><thead><tr><th style="text-align:left">Status</th><th>%</th><th>Pacotes</th></tr></thead><tbody>
+   ${[['🔵 No carrinho',d.pCarrinho],['🟢 Pronto para a rota',d.pRota],['🟠 Caminho para a estação',d.pCaminho],['⚪ Na estação',d.pEstacao]].map(([l,p])=>`<tr><td style="text-align:left"><b>${l}</b></td><td class="num">${pctx(p)}</td><td class="num">${qtd(p)}</td></tr>`).join('')}
+   </tbody></table></div><div class="note">Quantidade = pacotes × % da tela (pode variar ±1 por arredondamento).</div></div>`;
+  if(hhAuto(c))hhSync(c);const rows=hhRows(c,'sort').map((r,i)=>({r,i})).filter(x=>x.r.ini);const fx=S.sepFaixa!=null&&rows.some(x=>x.i===S.sepFaixa)?S.sepFaixa:sepFaixaAgora(c);
+  h+=`<div class="card"><h2>➜ Lançar no Hora a Hora <span class="tag">Sorting · ciclo ${c}</span></h2>
+   ${rows.length?`<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><label style="font-weight:700">Faixa <select id="sepFaixa" class="gsel" style="width:auto">${rows.map(x=>`<option value="${x.i}" ${x.i===fx?'selected':''}>${x.r.ini}–${x.r.fim||''}${x.r.real!=null?' (já tem '+fmt(x.r.real)+')':''}</option>`).join('')}</select></label>
+   <button class="btn gold" data-act="sep-lancar" ${d.carrinho==null?'disabled':''}>Lançar ${d.carrinho!=null?fmt(d.carrinho):'–'} no carrinho</button></div>
+   <div class="note">O "No carrinho" é acumulado do ciclo. Igual quando você digita: a partir da 2ª faixa o app tira o que já foi lançado nas faixas anteriores e grava só o real da hora.</div>`:`<div class="note">O Hora a Hora do ciclo ${c} ainda não tem faixas de Sorting.</div>`}</div></div>`;
+  if(d.lista.length){const F=S.sepF||(S.sepF={so:false,q:''});const q=colNorm(F.q||'');
+    let L=d.lista.map(r=>({...r,pct:r.tot?Math.round(r.add/r.tot*100):null,falta:r.tot!=null?r.tot-r.add:null}));
+    const ondas=[...new Set(L.map(r=>r.onda))].sort((a,b)=>a-b);
+    if(F.so)L=L.filter(r=>r.falta>0);if(q)L=L.filter(r=>[r.rota,r.transp,r.cont].some(x=>colNorm(x).includes(q)));
+    L.sort((a,b)=>(a.pct??999)-(b.pct??999));
+    h+=`<div class="card"><h2>🗺️ Rotas por onda <span class="tag">${d.lista.length} rotas</span></h2><div class="tw"><table><thead><tr><th>Onda</th><th>Rotas</th><th>Adicionados</th><th>Total</th><th>Progresso</th><th>Faltam</th><th>A caminho</th><th>Na estação</th></tr></thead><tbody>
+     ${ondas.map(o=>{const R=d.lista.filter(r=>r.onda===o);const a=R.reduce((s,r)=>s+(r.add||0),0),t=R.reduce((s,r)=>s+(r.tot||0),0);const p=t?Math.round(a/t*100):0;
+       return `<tr><td class="num"><b>${o}</b></td><td class="num">${R.length}</td><td class="num">${fmt(a)}</td><td class="num">${fmt(t)}</td><td><div class="sepbar"><i style="width:${p}%"></i><span>${p}%</span></div></td><td class="num ${t-a>0?'neg':'pos'}">${fmt(t-a)}</td><td class="num">${fmt(R.reduce((s,r)=>s+(r.cam||0),0))}</td><td class="num">${fmt(R.reduce((s,r)=>s+(r.est||0),0))}</td></tr>`;}).join('')}
+     </tbody></table></div></div>
+    <div class="card"><h2>📍 Rotas <span class="tag">ordenadas pelo menor progresso</span></h2>
+     <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><label style="font-weight:700;display:flex;gap:6px;align-items:center;white-space:nowrap;width:auto"><input type="checkbox" id="sepSo" style="width:18px;height:18px;min-width:0" ${F.so?'checked':''}> só as que faltam pacotes</label><input id="sepQ" type="text" placeholder="🔎 Rota, transportadora ou container" value="${esc(F.q||'')}" style="max-width:300px"></div>
+     <div class="tw" style="max-height:560px;overflow-y:auto"><table><thead><tr><th style="text-align:left">Rota</th><th>Onda</th><th style="text-align:left">Vai para</th><th>Container</th><th>Progresso</th><th>Adic./Total</th><th>Faltam</th><th>A caminho</th><th>Na estação</th><th>Estado</th></tr></thead><tbody>
+     ${L.map(r=>`<tr><td style="text-align:left"><b>${esc(r.rota)}</b></td><td class="num">${r.onda}</td><td style="text-align:left">${esc(r.transp||'—')}</td><td class="num">${esc(r.cont||'—')}</td><td><div class="sepbar"><i style="width:${r.pct||0}%"></i><span>${r.pct==null?'–':r.pct+'%'}</span></div></td><td class="num">${r.add==null?'–':fmt(r.add)+'/'+fmt(r.tot)}</td><td class="num ${r.falta>0?'neg':'pos'}">${r.falta==null?'–':fmt(r.falta)}</td><td class="num">${fmt(r.cam)}</td><td class="num">${fmt(r.est)}</td><td>${esc(r.estado||'—')}</td></tr>`).join('')||`<tr><td colspan="10" class="note" style="text-align:center">Nenhuma rota com esse filtro.</td></tr>`}
+     </tbody></table></div></div>`;}
+  const Hs=(S.sepHist||[]).filter(x=>x.c===c&&x.data===hhdDataISO()).slice(-12).reverse();
+  if(Hs.length>1)h+=`<div class="card"><h2>🕒 Colagens de hoje — ciclo ${c}</h2><div class="tw"><table><thead><tr><th>Hora</th><th>Pacotes</th><th>No carrinho</th><th>%</th><th>Etiquetados</th></tr></thead><tbody>${Hs.map(x=>`<tr><td class="num">${esc(x.hora)}</td><td class="num">${fmt(x.pacotes)}</td><td class="num">${fmt(x.carrinho)}</td><td class="num">${pctx(x.pCarrinho)}</td><td class="num">${pctx(x.etiq)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  return h;}
+document.addEventListener('paste',e=>{if(tab!=='separacao')return;const t=e.target;if(t&&t.id!=='sepIn'&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+  const txt=(e.clipboardData||window.clipboardData).getData('text');if(!txt)return;e.preventDefault();sepAplicar(txt);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sepc]');if(b){S.sepCiclo=b.dataset.sepc;S.sepFaixa=null;touch();render();return;}
+  const a=e.target.closest('[data-act="sep-lancar"]');if(a){const c=S.sepCiclo&&CICLOS.includes(S.sepCiclo)?S.sepCiclo:S.cicloSel;const d=sepS()[c];const sel=$('#sepFaixa');if(d&&d.carrinho!=null&&sel)sepLancar(c,+sel.value,d.carrinho);}});
+document.addEventListener('change',e=>{if(e.target.id==='sepFaixa'){S.sepFaixa=+e.target.value;}if(e.target.id==='sepSo'){(S.sepF=S.sepF||{}).so=e.target.checked;touch();render();}});
+document.addEventListener('input',e=>{if(e.target.id==='sepQ'){(S.sepF=S.sepF||{so:false}).q=e.target.value;clearTimeout(window._sepq);window._sepq=setTimeout(()=>{render();const b=$('#sepQ');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length);}},250);}});
+
+const VIEWS={separacao:vSep,dashboard:vDash,ciclo:vCiclo,resumo:vResumo,horahora:vHH,justificativas:vJust,controle:vControle,pd:vPD,handheld:vHandheld,hhdhist:vHhdHist,dashhh:()=>vDashHH(S.dashCiclo&&CICLOS.includes(S.dashCiclo)?S.dashCiclo:S.cicloSel)};
 function elKey(el){if(!el||el.tagName!=='INPUT')return null;for(const a of ['p','vol','h','corpick','justopc','glig'])if(el.dataset[a]!=null)return '[data-'+a+'="'+el.dataset[a]+'"]'+(a==='h'?'[data-j="'+el.dataset.j+'"]':'');return null;}
 function render(){
   const k=elKey(document.activeElement);let selS=null,selE=null;try{if(k){selS=document.activeElement.selectionStart;selE=document.activeElement.selectionEnd;}}catch(e){}
