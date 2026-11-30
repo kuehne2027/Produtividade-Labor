@@ -810,6 +810,14 @@ function difCell(rz,ac){if(rz==null)return `<td class="num" style="color:#94a3b8
   if(d===0)return `<td class="num"><span class="dif dz">✓ 0</span></td>`;
   if(d>0)return `<td class="num"><span class="dif dp">+${fmt(d)}</span></td>`;
   return `<td class="num"><span class="dif dn">−${fmt(-d)}</span></td>`;}
+function ctlSlots(c,k){const R=calcCiclo(c),G=S.grid[c]||[];const sl=[];const hmS=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+  R.rows.forEach((r,i)=>{const hr=(k==='etq'?G[i].etq:G[i].sort)||['',''];const a=mins(hr[0]);const d=Math.round(dur(hr[0],hr[1])*60);if(a==null)return;
+    if(i===0||d<=20){sl.push({ini:hr[0],fim:hr[1]});return;}for(let m=0;m<d;m+=20){const st=Math.min(20,d-m);sl.push({ini:hmS(a+m),fim:hmS(a+m+st)});}});
+  (((S.ctlExtra||{})[c]||{})[k]||[]).forEach(x=>sl.push({ini:x.ini,fim:x.fim}));return sl;}
+function sepCtlSlot(c,k){const n=mins(hhdAgora());return ctlSlots(c,k).findIndex(s=>s.ini&&s.fim&&mins(s.ini)<=n&&n<mins(s.fim));}
+function sepAutoCtl(c,d){let out='';if(!S.realizado)S.realizado={};if(!S.realizado[c])S.realizado[c]={};
+  [['etq',d.etiquetado,'Etiq.'],['sort',d.sorteado,'Sorting']].forEach(([k,v,l])=>{if(v==null)return;const i=sepCtlSlot(c,k);if(i<0)return;if(!S.realizado[c][k])S.realizado[c][k]=[];S.realizado[c][k][i]=v;out+=' · Controle '+l+' '+ctlSlots(c,k)[i].ini;});
+  return out;}
 function vControle(){
   if(!S.realizado)S.realizado={};
   if(!S.nsCtl||!CICLOS.includes(S.nsCtl))S.nsCtl='AM';
@@ -1674,7 +1682,7 @@ function sepAplicar(txt,cicloForcado,grupo,live){const d=sepCalc(sepParse(txt));
   const ult=S.sepHist.filter(x=>x.c===c).pop();if(!ult||ult.pacotes!==d.pacotes||ult.sorteado!==d.sorteado||ult.faltaEtq!==d.faltaEtq||!live)S.sepHist.push({data:d.data,hora:d.hora,c,pacotes:d.pacotes,etiquetado:d.etiquetado,faltaEtq:d.faltaEtq,sorteado:d.sorteado,faltaSort:d.faltaSort,pCarrinho:d.pCarrinho,carrinho:d.sorteado,etiq:d.etiq});
   if(S.sepHist.length>600)S.sepHist.splice(0,S.sepHist.length-600);
   if(S.sepVol!==false&&d.pacotes!=null){if(!S.volume)S.volume={};if(!S.volume[c])S.volume[c]={etq:null,pesca:null,nsaca:0};S.volume[c].etq=d.pacotes;S.volume[c].pesca=d.pacotes;}
-  let hh='';if(S.sepAuto!==false)hh=sepAutoHH(c,d);
+  let hh='';if(S.sepAuto!==false)hh=sepAutoCtl(c,d);
   if(live)S.sepLive={at:d.hora,data:d.data};
   if(!live)S.sepCiclo=c;touch();
   const ae=document.activeElement;if(!live||!(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT')))render();
@@ -1715,11 +1723,11 @@ function vSep(){const P=sepS();const c=S.sepCiclo&&CICLOS.includes(S.sepCiclo)?S
    ${[['🔵 No carrinho — sorteado',d.pCarrinho],['🟢 Pronto para a rota',d.pRota],['🟠 Caminho para a estação — falta etiquetar',d.pCaminho],['⚪ Na estação — falta sortear',d.pEstacao]].map(([l,p])=>`<tr><td style="text-align:left"><b>${l}</b></td><td class="num">${pctx(p)}</td><td class="num">${qtd(p)}</td></tr>`).join('')}
    </tbody></table></div><div class="note">Quantidade = pacotes × % da tela (pode variar ±1 por arredondamento).</div></div>`;
   if(hhAuto(c))hhSync(c);const rows=hhRows(c,'sort').map((r,i)=>({r,i})).filter(x=>x.r.ini);const fx=S.sepFaixa!=null&&rows.some(x=>x.i===S.sepFaixa)?S.sepFaixa:sepFaixaAgora(c);
-  h+=`<div class="card"><h2>➜ Lançar no Hora a Hora <span class="tag">Sorting · ciclo ${c}</span></h2>
+  h+=`<div class="card"><h2>➜ Lançamento <span class="tag">Controle de Produtividade · Hora a Hora · ciclo ${c}</span></h2>
    ${rows.length?`<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><label style="font-weight:700">Faixa <select id="sepFaixa" class="gsel" style="width:auto">${rows.map(x=>`<option value="${x.i}" ${x.i===fx?'selected':''}>${x.r.ini}–${x.r.fim||''}${x.r.real!=null?' (já tem '+fmt(x.r.real)+')':''}</option>`).join('')}</select></label>
    <button class="btn gold" data-act="sep-lancar" ${d.carrinho==null?'disabled':''}>Lançar ${d.carrinho!=null?fmt(d.carrinho):'–'} no carrinho</button></div>
    <div class="note">O "Sorteado" é acumulado do ciclo. Igual quando você digita: a partir da 2ª faixa o app tira o que já foi lançado nas faixas anteriores e grava só o real da hora.</div>
-   <label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:8px;width:auto"><input type="checkbox" id="sepAuto" style="width:18px;height:18px;min-width:0" ${S.sepAuto!==false?'checked':''}> Lançar sozinho na faixa do horário atual (Sorting = sorteado · Etiquetagem = etiquetado)</label>
+   <label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:8px;width:auto"><input type="checkbox" id="sepAuto" style="width:18px;height:18px;min-width:0" ${S.sepAuto!==false?'checked':''}> Preencher sozinho o <b>Realizado</b> do <b>Controle de Produtividade</b> na faixa do horário atual (Etiquetagem = etiquetado · Sorting = sorteado)</label>
    <label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:4px;width:auto"><input type="checkbox" id="sepVol" style="width:18px;height:18px;min-width:0" ${S.sepVol!==false?'checked':''}> Preencher a volumetria do dia (Resumo) com os pacotes</label>`:`<div class="note">O Hora a Hora do ciclo ${c} ainda não tem faixas de Sorting.</div>`}</div></div>`;
   if(d.lista.length){const F=S.sepF||(S.sepF={so:false,q:''});const q=colNorm(F.q||'');
     let L=d.lista.map(r=>({...r,pct:r.tot?Math.round(r.add/r.tot*100):null,falta:r.tot!=null?r.tot-r.add:null}));
@@ -1742,7 +1750,7 @@ function sepLiveCard(){const L=S.sepLive;const ok=L&&L.data===hhdDataISO();
   return `<div class="card"><h2>🟢 Tempo real <span class="tag">${ok?'última atualização às '+esc(String(L.at).slice(0,5)):'ainda não conectado hoje'}</span></h2>
    <div class="row" style="gap:14px;align-items:center;flex-wrap:wrap"><a class="btn gold" href="${SEP_BM}" data-act="sep-bm" draggable="true" title="Arraste para a barra de favoritos" style="cursor:grab">⭐ KN Separação ao vivo</a><button class="btn light" data-act="sep-bm-copiar">Copiar código do favorito</button></div>
    <div class="note"><b>Uma vez só:</b> arraste o botão amarelo para a <b>barra de favoritos</b> do Chrome (ou crie um favorito e cole o código no lugar do endereço).<br>
-   <b>Todo dia:</b> deixe este app aberto (link do GitHub), abra a tela da <b>Separação</b> e clique no favorito <b>KN Separação ao vivo</b>. A cada 2 minutos ele passa por todos os grupos (AM1, CPM, PM1, PM101) e manda os números para cá — volumetria, etiquetado, falta etiquetar, sorteado e falta sortear de cada ciclo, e lança no Hora a Hora. Para parar, clique no aviso azul no canto da tela da Separação.<br>
+   <b>Todo dia:</b> deixe este app aberto (link do GitHub), abra a tela da <b>Separação</b> e clique no favorito <b>KN Separação ao vivo</b>. A cada 2 minutos ele passa por todos os grupos (AM1, CPM, PM1, PM101) e manda os números para cá — volumetria, etiquetado, falta etiquetar, sorteado e falta sortear de cada ciclo, e preenche o Realizado do Controle de Produtividade. Para parar, clique no aviso azul no canto da tela da Separação.<br>
    Se o Chrome bloquear o pop-up na primeira vez, clique em "permitir pop-ups" para envios.adminml.com. Só funciona pelo link do GitHub (não pelo link do Claude).</div></div>`;}
 function sepResumoCiclos(){const P=sepS();const hj=hhdDataISO();const cs=CICLOS.filter(c=>P[c]&&P[c].data===hj);if(!cs.length)return '';
   return `<div class="card"><h2>📊 Por ciclo — hoje</h2><div class="tw"><table><thead><tr><th style="text-align:left">Ciclo</th><th>Grupo</th><th>Atualizado</th><th>Volumetria</th><th>Etiquetado</th><th>Falta etiquetar</th><th>Sorteado</th><th>Falta sortear</th><th>% sorteado</th></tr></thead><tbody>
