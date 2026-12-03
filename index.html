@@ -85,6 +85,12 @@ input.w{width:100%;min-width:64px}
 nav{flex-wrap:wrap;overflow:visible}
 .grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 
+.expgout{grid-template-columns:minmax(0,560px)!important}
+.expcard{padding:12px 14px}.expcard h2{font-size:15px;margin-bottom:6px}
+.expcard table td,.expcard table th{padding:2px 4px!important;font-size:12.5px}
+.expcard table input{height:26px!important;min-height:0!important;padding:1px 6px!important;font-size:13px!important}
+.expcard .note{font-size:11.5px;margin-top:4px}
+.expcard button{padding:3px 9px!important;font-size:11.5px!important}
 .gout{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:16px;align-items:start}
 .gout .card{margin-bottom:16px}
 @media (max-width:1100px){.gout{grid-template-columns:1fr}}
@@ -620,8 +626,8 @@ function vCiclo(){
   <div class="note" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:10px;padding:8px 12px">⏱ <b>Observação:</b> no Sorting, na faixa das <b>06:00–07:00</b>, o HC conta só <b>50 minutos</b> de produtividade (duração 0,83*). Os outros 10 minutos não entram no cálculo.</div>
   <div class="note">HC total = Pessoas da etiquetagem + Ilhas + HC do Sorting + outros setores${c==='AM'?' (incluindo Stage Zone)':''} + ABS + Almoço (pessoas no horário de almoço naquela faixa). No N-SACA, se Ilhas/HC ficarem em branco usa as mesmas pessoas do ciclo (não soma de novo); se você digitar, essas pessoas entram no HC total.</div>
   <div class="row" style="margin-top:8px;gap:6px"><button class="btn light" data-act="addrow">+ faixa</button><button class="btn light" data-act="delrow">− última faixa</button></div></div>`;
-  h+=`<div class="gout">`;
-  h+=`<div class="card"><h2>Expedição ✎ <span class="tag">total entra na coluna Exp. CPM</span></h2>${(()=>{if(!S.expHora)S.expHora={};if(!S.expHora[c])S.expHora[c]={ini:'',fim:''};if(!S.expSel)S.expSel={};if(!S.expSel[c])S.expSel[c]=[];return `<div style="margin-bottom:10px"><div style="font-weight:600;font-size:13px;margin-bottom:6px">Em quais horários a Expedição entra? <span class="note" style="margin:0">(clique para marcar/desmarcar)</span></div><div class="row" style="gap:6px">${(S.grid[c]||[]).map((g,i)=>{const on=expAplica(c,i);return `<button data-expsel="${i}" style="border:2px solid ${on?'#0f2a44':'#cbd5e1'};background:${on?'#ffe600':'#fff'};color:#0f2a44;font:700 12px Inter,sans-serif;border-radius:20px;padding:5px 11px;cursor:pointer">${on?'✓ ':''}${i+1}ª · ${g.etq[0]||'--:--'}</button>`;}).join('')}</div></div>`;})()}<div class="tw"><table><thead><tr><th>Função</th><th>Detalhe</th><th>Pessoas</th></tr></thead><tbody>`;
+  h+=`<div class="gout expgout">`;
+  h+=`<div class="card expcard"><h2>Expedição ✎ <span class="tag">total entra na coluna Exp. CPM</span></h2>${(()=>{if(!S.expHora)S.expHora={};if(!S.expHora[c])S.expHora[c]={ini:'',fim:''};if(!S.expSel)S.expSel={};if(!S.expSel[c])S.expSel[c]=[];return `<div style="margin-bottom:10px"><div style="font-weight:600;font-size:13px;margin-bottom:6px">Em quais horários a Expedição entra? <span class="note" style="margin:0">(clique para marcar/desmarcar)</span></div><div class="row" style="gap:6px">${(S.grid[c]||[]).map((g,i)=>{const on=expAplica(c,i);return `<button data-expsel="${i}" style="border:2px solid ${on?'#0f2a44':'#cbd5e1'};background:${on?'#ffe600':'#fff'};color:#0f2a44;font:700 12px Inter,sans-serif;border-radius:20px;padding:5px 11px;cursor:pointer">${on?'✓ ':''}${i+1}ª · ${g.etq[0]||'--:--'}</button>`;}).join('')}</div></div>`;})()}<div class="tw"><table><thead><tr><th>Função</th><th>Detalhe</th><th>Pessoas</th></tr></thead><tbody>`;
   S.expedicao.forEach((r,i)=>{h+=`<tr><td>${inp(`expedicao.${i}.0`,'s','w')}</td><td>${inp(`expedicao.${i}.1`,'s','w')}</td><td>${inp(`expedicao.${i}.2`)}</td></tr>`;});
   h+=`</tbody><tfoot><tr><td class="lbl" colspan="2">TOTAL → coluna Expedição</td><td>${expTotal()==null?'–':fmt(expTotal())}</td></tr></tfoot></table></div><div class="note">O total só entra nos horários marcados (em amarelo). Os horários desmarcados ficam com o que você lançou na grade. Sem nenhuma seleção = entra em <b>todos</b> os horários do ciclo.</div></div></div>`;
 
