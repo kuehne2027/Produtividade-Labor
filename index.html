@@ -93,6 +93,7 @@ nav{flex-wrap:wrap;overflow:visible}
 .expcard table input{height:26px!important;min-height:0!important;padding:1px 6px!important;font-size:13px!important}
 .expcard .note{font-size:11.5px;margin-top:4px}
 .expcard button{padding:3px 9px!important;font-size:11.5px!important}
+#syncPill{position:fixed;left:12px;bottom:12px;z-index:9999;font:700 12px Inter,sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:default}#syncPill.on{background:#e7f8ee;color:#126b3a;border:1px solid #9be0b6}#syncPill.off{background:#fff4e5;color:#8a4b00;border:1px solid #f5c98a}
 .gout{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:16px;align-items:start}
 .gout .card{margin-bottom:16px}
 @media (max-width:1100px){.gout{grid-template-columns:1fr}}
@@ -468,7 +469,7 @@ input.hhdqtd{font-size:30px!important;font-weight:500!important;width:120px;padd
 const CICLOS=['AM','PM','SD','CPM'];
 const ORD=[0,1,2,3,4,5,8,6,7];
 const OUTH=['VUC','Inb.','Mov.','Gol.','Pós-sort.','Exp. CPM','Férias','ABS','Almoço'];
-const TABS=[['dashboard','Dashboard'],['ciclo','Ciclo'],['nscpg','N-SACA e CPG'],['resumo','Resumo'],['horahora','Hora a Hora'],['dashhh','Dashboard Hora a Hora'],['handheld','Controle de Handheld'],['hhdhist','Histórico Handheld'],['justificativas','Justificativas'],['controle','Controle de Produtividade'],['pd','PD — Previsão']];
+const TABS=[['dashboard','Dashboard'],['ciclo','Ciclo'],['nscpg','CPG'],['resumo','Resumo'],['horahora','Hora a Hora'],['dashhh','Dashboard Hora a Hora'],['handheld','Controle de Handheld'],['hhdhist','Histórico Handheld'],['justificativas','Justificativas'],['controle','Controle de Produtividade'],['pd','PD — Previsão']];
 let S=JSON.parse(document.getElementById('app-state').textContent);
 const LS='kn-labor-produtividade-v1';
 try{const d=localStorage.getItem(LS);if(d){const o=JSON.parse(d);if(o&&o._savedAt&&(!S._savedAt||o._savedAt>S._savedAt))S=o;}}catch(e){}
@@ -494,7 +495,7 @@ function mins(t){if(!t)return null;const[h,m]=t.split(':').map(Number);return h*
 function dur(a,b){const x=mins(a),y=mins(b);if(x==null||y==null)return 0;let d=y-x;if(d<0)d+=1440;return d/60;}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600);}
 function setStatus(){$('#status').textContent=dirty?'● alterações não salvas':(S._savedAt?'✓ salvo '+new Date(S._savedAt).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'');}
-function touch(){dirty=true;try{localStorage.setItem(LS,JSON.stringify(Object.assign({},S,{_savedAt:Date.now()})));}catch(e){}setStatus();}
+function touch(){dirty=true;try{localStorage.setItem(LS,JSON.stringify(Object.assign({},S,{_savedAt:Date.now()})));}catch(e){}setStatus();if(typeof syncAgendar==='function')syncAgendar();}
 function getP(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],S);}
 function setP(path,v){const ks=path.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v;}
 const HCRE=/^expedicao\.\d+\.2$/;
@@ -581,10 +582,8 @@ function recursos(c){
 function seg(){return `<div class="seg">${CICLOS.map(c=>`<button data-ciclo="${c}" class="${S.cicloSel===c?'on':''}">${c}</button>`).join('')}</div>`;}
 function vNsCpg(){
   const c=S.cicloSel,R=calcCiclo(c);
-  let h=`<div class="row" style="justify-content:space-between;margin-bottom:14px">${seg()}<span class="note">Mesmos dados do <b>Ciclo ${c}</b> — horário, bancadas, ilhas e HC vêm da grade do ciclo. O que você muda aqui vale no ciclo também.</span></div>
+  let h=`<div class="row" style="justify-content:space-between;margin-bottom:14px">${seg()}<span class="note">Mesmos dados do <b>Ciclo ${c}</b> (o N-SACA fica no Ciclo, logo abaixo da grade) — horário, bancadas, ilhas e HC vêm da grade do ciclo. O que você muda aqui vale no ciclo também.</span></div>
   <div class="kpis">
-   <div class="kpi pes"><div class="l">N-SACA — Pesca</div><div class="v">${fmt(R.tNP)}</div><div class="s">dentro da Pesca do ciclo (${fmt(R.tP)})</div></div>
-   <div class="kpi" style="--k:var(--ns)"><div class="l">N-SACA — Sorting</div><div class="v">${fmt(R.tNS)}</div><div class="s">${R.tSort?Math.round(Math.min(R.tNS,R.tSort)/R.tSort*100):0}% do Total Sorting (${fmt(R.tSort)})</div></div>
    <div class="kpi etq"><div class="l">CPG — Etiquetagem</div><div class="v">${fmt(R.tCE)}</div><div class="s">${R.tE?Math.round(Math.min(R.tCE,R.tE)/R.tE*100):0}% da Etiquetagem (${fmt(R.tE)})</div></div>
    <div class="kpi pes"><div class="l">CPG — Pesca</div><div class="v">${fmt(R.tCP)}</div><div class="s">dentro da Pesca (${fmt(R.tP)})</div></div>
    <div class="kpi sor"><div class="l">CPG — Sorting</div><div class="v">${fmt(R.tCS)}</div><div class="s">dentro do Sorting (${fmt(R.tS)})</div></div></div>`;
@@ -595,12 +594,6 @@ function vNsCpg(){
   h+=`</tbody><tfoot><tr><td class="lbl" colspan="4">Total CPG</td><td>${fmt(R.tCE)}</td><td></td><td colspan="3"></td><td>${fmt(R.tCP)}</td><td></td><td colspan="3"></td><td>${fmt(R.tCS)}</td><td></td></tr>
   <tr><td class="lbl" colspan="4">CPG dentro da Etiquetagem (${fmt(R.tE)})</td><td colspan="2" style="color:var(--etq)">${fmt(Math.min(R.tCE,R.tE))} · ${R.tE?Math.round(Math.min(R.tCE,R.tE)/R.tE*100):0}%</td><td class="lbl" colspan="3">dentro da Pesca</td><td colspan="2" style="color:var(--pes)">${fmt(Math.min(R.tCP,R.tP))} · ${R.tP?Math.round(Math.min(R.tCP,R.tP)/R.tP*100):0}%</td><td class="lbl" colspan="3">dentro do Sorting</td><td colspan="2" style="color:var(--sor)">${fmt(Math.min(R.tCS,R.tS))} · ${R.tS?Math.round(Math.min(R.tCS,R.tS)/R.tS*100):0}%</td></tr></tfoot></table></div>
   <div class="note">Funciona igual ao N-SACA: horário, bancadas, ilhas e HC vêm da grade do ciclo. Se você mudar aqui, vale só para o CPG (horário fica <b style="color:#7c3aed">roxo</b>; apague para voltar ao do ciclo). Pessoas digitadas aqui entram no HC total (bancadas × 3). A produtividade vem das colunas CPG do Resumo (em branco = a do ciclo).</div></div>`;
-  h+=`<div class="card"><h2>N-SACA <span class="tag">Horário, Ilhas e HC ✎ — em branco = usa os do ciclo · Prod./h vem do Resumo</span></h2><div class="tw"><table>
-  <thead><tr><th class="grp g-nav"></th><th class="grp g-pes" colspan="5">N-SACA — PESCA</th><th class="grp g-ns" colspan="5">N-SACA — SORTING</th></tr>
-  <tr><th>#</th><th>Início ✎</th><th>Fim ✎</th><th>Ilhas ✎</th><th>Produção</th><th>Acum.</th><th>Início ✎</th><th>Fim ✎</th><th>HC ✎</th><th>Produção</th><th>Acum.</th></tr></thead><tbody>`;
-  R.rows.forEach((r,i)=>{const g=S.grid[c][i];h+=`<tr><td class="lbl">${i+1}ª</td><td>${nsT(c,i,'nsPH',0,r.np0,g.pesca[0])}</td><td>${nsT(c,i,'nsPH',1,r.np1,g.pesca[1])}</td><td>${inp(`grid.${c}.${i}.nsIlhas`,'n','',r.ilhas)}</td><td class="num">${fmt(r.nP)}</td><td class="num">${fmt(r.aNP)}</td><td>${nsT(c,i,'nsSH',0,r.ns0,g.sort[0])}</td><td>${nsT(c,i,'nsSH',1,r.ns1,g.sort[1])}</td><td>${inp(`grid.${c}.${i}.nsHc`,'n','',r.hc)}</td><td class="num">${fmt(r.nS)}</td><td class="num">${fmt(r.aNS)}</td></tr>`;});
-  h+=`</tbody><tfoot><tr><td class="lbl" colspan="4">Total N-SACA</td><td>${fmt(R.tNP)}</td><td></td><td colspan="3"></td><td>${fmt(R.tNS)}</td><td></td></tr>
-  <tr><td class="lbl" colspan="9">N-SACA dentro do Total Sorting (${fmt(R.tSort)})</td><td style="color:var(--ns);font-size:15px">${fmt(Math.min(R.tNS,R.tSort))} · ${R.tSort?Math.round(Math.min(R.tNS,R.tSort)/R.tSort*100):0}%</td><td></td></tr></tfoot></table></div><div class="note">O horário vem igual ao da grade do ciclo. Se você mudar aqui, vale só para o N-SACA (fica <b style="color:#7c3aed">roxo</b>). Apague o horário para voltar ao do ciclo.</div></div>`;
   return h;
 }
 function vCiclo(){
@@ -628,6 +621,12 @@ function vCiclo(){
   <div class="note" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:10px;padding:8px 12px">⏱ <b>Observação:</b> no Sorting, na faixa das <b>06:00–07:00</b>, o HC conta só <b>50 minutos</b> de produtividade (duração 0,83*). Os outros 10 minutos não entram no cálculo.</div>
   <div class="note">HC total = Pessoas da etiquetagem + Ilhas + HC do Sorting + outros setores${c==='AM'?' (incluindo Stage Zone)':''} + ABS + Almoço (pessoas no horário de almoço naquela faixa). No N-SACA, se Ilhas/HC ficarem em branco usa as mesmas pessoas do ciclo (não soma de novo); se você digitar, essas pessoas entram no HC total.</div>
   <div class="row" style="margin-top:8px;gap:6px"><button class="btn light" data-act="addrow">+ faixa</button><button class="btn light" data-act="delrow">− última faixa</button></div></div>`;
+  h+=`<div class="card"><h2>N-SACA <span class="tag">Horário, Ilhas e HC ✎ — em branco = usa os do ciclo · Prod./h vem do Resumo</span></h2><div class="tw"><table>
+  <thead><tr><th class="grp g-nav"></th><th class="grp g-pes" colspan="5">N-SACA — PESCA</th><th class="grp g-ns" colspan="5">N-SACA — SORTING</th></tr>
+  <tr><th>#</th><th>Início ✎</th><th>Fim ✎</th><th>Ilhas ✎</th><th>Produção</th><th>Acum.</th><th>Início ✎</th><th>Fim ✎</th><th>HC ✎</th><th>Produção</th><th>Acum.</th></tr></thead><tbody>`;
+  R.rows.forEach((r,i)=>{const g=S.grid[c][i];h+=`<tr><td class="lbl">${i+1}ª</td><td>${nsT(c,i,'nsPH',0,r.np0,g.pesca[0])}</td><td>${nsT(c,i,'nsPH',1,r.np1,g.pesca[1])}</td><td>${inp(`grid.${c}.${i}.nsIlhas`,'n','',r.ilhas)}</td><td class="num">${fmt(r.nP)}</td><td class="num">${fmt(r.aNP)}</td><td>${nsT(c,i,'nsSH',0,r.ns0,g.sort[0])}</td><td>${nsT(c,i,'nsSH',1,r.ns1,g.sort[1])}</td><td>${inp(`grid.${c}.${i}.nsHc`,'n','',r.hc)}</td><td class="num">${fmt(r.nS)}</td><td class="num">${fmt(r.aNS)}</td></tr>`;});
+  h+=`</tbody><tfoot><tr><td class="lbl" colspan="4">Total N-SACA</td><td>${fmt(R.tNP)}</td><td></td><td colspan="3"></td><td>${fmt(R.tNS)}</td><td></td></tr>
+  <tr><td class="lbl" colspan="9">N-SACA dentro do Total Sorting (${fmt(R.tSort)})</td><td style="color:var(--ns);font-size:15px">${fmt(Math.min(R.tNS,R.tSort))} · ${R.tSort?Math.round(Math.min(R.tNS,R.tSort)/R.tSort*100):0}%</td><td></td></tr></tfoot></table></div><div class="note">O horário vem igual ao da grade do ciclo. Se você mudar aqui, vale só para o N-SACA (fica <b style="color:#7c3aed">roxo</b>). Apague o horário para voltar ao do ciclo.</div></div>`;
   h+=vHC();
   h+=`<div class="gout expgout">`;
   h+=`<div class="card expcard"><h2>Expedição ✎ <span class="tag">total entra na coluna Exp. CPM</span></h2>${(()=>{if(!S.expHora)S.expHora={};if(!S.expHora[c])S.expHora[c]={ini:'',fim:''};if(!S.expSel)S.expSel={};if(!S.expSel[c])S.expSel[c]=[];return `<div style="margin-bottom:10px"><div style="font-weight:600;font-size:13px;margin-bottom:6px">Em quais horários a Expedição entra? <span class="note" style="margin:0">(clique para marcar/desmarcar)</span></div><div class="row" style="gap:6px">${(S.grid[c]||[]).map((g,i)=>{const on=expAplica(c,i);return `<button data-expsel="${i}" style="border:2px solid ${on?'#0f2a44':'#cbd5e1'};background:${on?'#ffe600':'#fff'};color:#0f2a44;font:700 12px Inter,sans-serif;border-radius:20px;padding:5px 11px;cursor:pointer">${on?'✓ ':''}${i+1}ª · ${g.etq[0]||'--:--'}</button>`;}).join('')}</div></div>`;})()}<div class="tw"><table><thead><tr><th>Função</th><th>Detalhe</th><th>Pessoas</th></tr></thead><tbody>`;
@@ -1792,6 +1791,70 @@ function zerarPessoas(){
   if(S.pdPend)S.pdPend={buffered:null,etqBranca:null};
 }
 if(S.dia!==hojeStr()){const primeira=!S.dia;zerarPessoas();S.dia=hojeStr();setTimeout(()=>{touch();toast('📅 Novo dia ('+new Date().toLocaleDateString('pt-BR')+') — pessoas zeradas em todos os ciclos. Preencha e clique em Salvar.');},300);}
+/* ---------- Compartilhado online (Supabase, tempo real) ---------- */
+const SB_URL='https://wimqujskqgabjboihiei.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndpbXF1anNrcWdhYmpib2loaWVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0MDI2NTgsImV4cCI6MjEwNzk3ODY1OH0.Nayqohgw12Ch5TAkfF3orYR1T-W0i7LqHWeJjAMgq7Y';
+const SYNC_LOCAL=new Set(['cicloSel','dashCiclo','hhdHF','colOpen','colBusca','tema','_savedAt','_mes','layoutImg','gRefPng','guiada','layoutMap','map','sepCiclo','sepFaixa','sepF','hhdUlt']);
+const SYNC_SEP='::';
+const SY={sb:null,ok:false,pronto:false,base:{},ver:{},t:null,cli:(()=>{try{let c=sessionStorage.getItem('kn-cli');if(!c){c=Math.random().toString(36).slice(2,10);sessionStorage.setItem('kn-cli',c);}return c;}catch(e){return Math.random().toString(36).slice(2,10);}})(),on:0,pend:false,erro:''};
+const J=x=>JSON.stringify(x===undefined?null:x);
+function syncChunks(){const out={};for(const k of Object.keys(S)){if(SYNC_LOCAL.has(k))continue;const v=S[k];
+  if(v&&typeof v==='object'&&!Array.isArray(v)){for(const sk of Object.keys(v))out[k+SYNC_SEP+sk]=v[sk];}else out[k]=v;}return out;}
+function syncGet(key){const i=key.indexOf(SYNC_SEP);if(i<0)return S[key];const k=key.slice(0,i),sk=key.slice(i+SYNC_SEP.length);return S[k]&&typeof S[k]==='object'?S[k][sk]:undefined;}
+function syncSet(key,val){const i=key.indexOf(SYNC_SEP);if(i<0){S[key]=val;return;}const k=key.slice(0,i),sk=key.slice(i+SYNC_SEP.length);if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={};S[k][sk]=val;}
+function merge3(b,l,r){if(J(l)===J(b))return r;if(J(r)===J(b)||J(r)===J(l))return l;
+  if(Array.isArray(l)&&Array.isArray(r)){const temId=x=>x.length&&x.every(e=>e&&typeof e==='object'&&'id' in e);
+    if(temId(l)||temId(r)){const B=new Map((Array.isArray(b)?b:[]).map(e=>[e&&e.id,e])),L=new Map(l.map(e=>[e.id,e])),out=[],vis=new Set();
+      for(const e of r){if(B.has(e.id)&&!L.has(e.id))continue;const le=L.get(e.id);out.push(le&&J(le)!==J(B.get(e.id))?le:e);vis.add(e.id);}
+      for(const e of l)if(!vis.has(e.id)&&!B.has(e.id))out.push(e);return out;}
+    if(Array.isArray(b)&&b.length===l.length&&l.length===r.length)return l.map((_,i)=>merge3(b[i],l[i],r[i]));return l;}
+  if(l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)){const bb=b&&typeof b==='object'&&!Array.isArray(b)?b:{},o={};
+    for(const k of new Set([...Object.keys(l),...Object.keys(r)]))o[k]=merge3(bb[k],l[k],r[k]);return o;}
+  return l;}
+function syncPill(){let p=document.getElementById('syncPill');if(!p){p=document.createElement('div');p.id='syncPill';document.body.appendChild(p);}
+  p.className=SY.ok?'on':'off';p.textContent=SY.ok?('☁️ Online · '+Math.max(1,SY.on)+(SY.on>1?' pessoas usando':' pessoa usando')):(SY.erro||'⚪ Só neste aparelho');
+  p.title=SY.ok?'Tudo o que você muda aparece para todos que estão com o app aberto.':'Sem conexão com o banco online — as alterações ficam só neste aparelho e sobem quando voltar a conexão.';}
+function syncRender(){const ae=document.activeElement;const foco=ae&&ae.closest&&ae.closest('#app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+  if(foco){const k=elKey(ae);if(!k||ae.type==='file'){SY.pend=true;return;}const v=ae.value;SY.pend=false;render();const n=document.querySelector('#app '+k);if(n&&n.value!==v)n.value=v;return;}
+  SY.pend=false;render();}
+document.addEventListener('focusout',()=>{if(SY.pend)setTimeout(()=>{const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest('#app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))syncRender();},60);});
+function syncAgendar(){if(!SY.pronto)return;clearTimeout(SY.t);SY.t=setTimeout(syncEnviar,500);}
+async function syncPut(k,val){for(let tent=0;tent<6;tent++){const v=SY.ver[k]||0;
+    const {data,error}=await SY.sb.rpc('labor_put',{p_chave:k,p_dados:val===undefined?null:val,p_versao:v,p_cliente:SY.cli});if(error)throw error;
+    const r=Array.isArray(data)?data[0]:data;
+    if(r.ok){SY.ver[k]=r.versao;SY.base[k]=J(val);return true;}
+    const loc=syncGet(k);const m=merge3(SY.base[k]===undefined?null:JSON.parse(SY.base[k]),loc,r.dados);
+    SY.base[k]=J(r.dados);SY.ver[k]=r.versao;syncSet(k,m);SY.mudou=true;if(J(m)===J(r.dados))return true;val=m;}
+  return false;}
+async function syncEnviar(){if(!SY.pronto||!SY.sb)return;if(SY.enviando){SY.denovo=true;return;}SY.enviando=true;SY.mudou=false;
+  try{const C=syncChunks(),ks=Object.keys(C).filter(k=>SY.base[k]!==J(C[k]));
+    for(let i=0;i<ks.length;i+=8)await Promise.all(ks.slice(i,i+8).map(k=>syncPut(k,syncGet(k))));
+    if(!SY.ok){SY.ok=true;SY.erro='';syncPill();}
+    if(SY.mudou){try{localStorage.setItem(LS,JSON.stringify(Object.assign({},S,{_savedAt:Date.now()})));}catch(e){}clearTimeout(SY.rt);SY.rt=setTimeout(syncRender,80);}}
+  catch(e){console.warn('sync envio',e);SY.ok=false;SY.erro='⚠️ Sem conexão — salvando só aqui';syncPill();clearTimeout(SY.t);SY.t=setTimeout(syncEnviar,5000);}
+  finally{SY.enviando=false;if(SY.denovo){SY.denovo=false;syncAgendar();}}}
+function syncReceber(row){if(!row||!row.chave||row.cliente===SY.cli)return;const k=row.chave;if(row.versao!=null&&row.versao<=(SY.ver[k]||0))return;
+  const rem=row.dados,rs=J(rem),loc=syncGet(k),ls=J(loc),bs=SY.base[k]===undefined?'null':SY.base[k];
+  if(ls===bs||ls===rs)syncSet(k,rem);else{const m=merge3(SY.base[k]===undefined?null:JSON.parse(SY.base[k]),loc,rem);syncSet(k,m);}
+  SY.base[k]=rs;if(row.versao!=null)SY.ver[k]=row.versao;if(J(syncGet(k))!==rs)syncAgendar();
+  try{localStorage.setItem(LS,JSON.stringify(Object.assign({},S,{_savedAt:Date.now()})));}catch(e){}
+  clearTimeout(SY.rt);SY.rt=setTimeout(syncRender,120);}
+function syncDia(){if(S.dia!==hojeStr()){zerarPessoas();S.dia=hojeStr();touch();toast('📅 Novo dia ('+new Date().toLocaleDateString('pt-BR')+') — pessoas zeradas em todos os ciclos.');}}
+async function syncIniciar(){if(location.protocol==='file:'&&!window.__syncTeste){syncPill();return;}
+  try{if(!window.supabase){await new Promise((ok,er)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sc.onload=ok;sc.onerror=er;document.head.appendChild(sc);});}
+    SY.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+    const {data,error}=await SY.sb.from('labor_sync').select('chave,dados,versao');if(error)throw error;
+    if(data&&data.length){data.forEach(r=>{syncSet(r.chave,r.dados);SY.base[r.chave]=J(r.dados);SY.ver[r.chave]=r.versao;});
+      try{localStorage.setItem(LS,JSON.stringify(Object.assign({},S,{_savedAt:Date.now()})));}catch(e){}}
+    SY.pronto=true;SY.ok=true;syncDia();render();syncPill();await syncEnviar();
+    const ch=SY.sb.channel('labor-sync',{config:{presence:{key:SY.cli}}});
+    ch.on('postgres_changes',{event:'*',schema:'public',table:'labor_sync'},p=>syncReceber(p.new))
+      .on('presence',{event:'sync'},()=>{SY.on=Object.keys(ch.presenceState()).length;syncPill();})
+      .subscribe(st=>{if(st==='SUBSCRIBED'){ch.track({t:Date.now()});SY.ok=true;}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){SY.ok=false;SY.erro='⚠️ Reconectando…';}syncPill();});
+    window.addEventListener('online',()=>syncEnviar());
+    setInterval(async()=>{try{const {data}=await SY.sb.from('labor_sync').select('chave,dados,cliente,versao');(data||[]).forEach(r=>{r.cliente='';syncReceber(r);});}catch(e){}},60000);
+  }catch(e){console.warn('sync',e);SY.ok=false;SY.erro='⚪ Só neste aparelho (sem conexão online)';syncPill();}}
+syncIniciar();
 function temaAtual(){try{const t=localStorage.getItem('kn-labor-tema');if(t)return t;}catch(e){}return S.tema||'claro';}
 function temaCls(){return temaAtual()==='escuro'?'hhwrap':'mlwrap';}
 function aplicarTema(){const d=temaAtual()==='escuro';document.body.classList.toggle('dark',d);const b=$('#btnTema');if(b)b.textContent=d?'☀️ Claro':'🌙 Escuro';}
