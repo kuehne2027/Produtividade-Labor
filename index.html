@@ -830,7 +830,7 @@ function difCell(rz,ac){if(rz==null)return `<td class="num" style="color:#94a3b8
 function vControle(){
   if(!S.realizado)S.realizado={};
   if(!S.nsCtl||!CICLOS.includes(S.nsCtl))S.nsCtl='AM';
-  const defs=[['AM','etq'],['AM','sort'],['PM','etq'],['PM','sort'],['SD','etq'],['SD','sort'],['CPM','etq'],['CPM','sort'],[S.nsCtl,'ns']];
+  const defs=[['AM','etq'],['AM','sort'],['PM','etq'],['PM','sort'],['SD','etq'],['SD','sort'],['CPM','etq'],['CPM','sort']];
   let h=`<div class="note" style="margin:0 0 12px">Preenchido automaticamente pelo ciclo — horários e pessoas da aba <b>Ciclo</b>, Meta e Volumetria do <b>Resumo</b>. Você digita o <b>Realizado</b> e, se precisar, ajusta Bancadas/HC (em branco = o do ciclo). Use <b>+ linha</b> para incluir faixas extras.</div><div class="grid2 gctl">`;
   defs.forEach(([c,k])=>{
     const R=calcCiclo(c),G=S.grid[c],P=S.prod[c],v=S.volume[c];
