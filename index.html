@@ -840,7 +840,7 @@ function vControle(){
       ns:{nome:`N-SACA — SORTING`,rec:'HC',fr:i=>R.rows[i].nHc,fm:i=>{const p=P[i]||{};return num(p.nsSort)!=null?num(p.nsSort):num(p.sort);},fp:i=>R.rows[i].nS,fh:i=>G[i].sort,vol:num(v.nsaca)}}[k];
     const meta0=cfg.fm(0);let ac=0;
     h+=`<div class="card"><h2>${esc(cfg.nome)}${k==='ns'?` <span class="seg" style="margin-left:auto">${CICLOS.map(x=>`<button data-nsctl="${x}" class="${x===c?'on':''}" style="padding:5px 10px">${x}</button>`).join('')}</span>`:''}</h2>
-    <div class="row" style="gap:22px;margin-bottom:10px;font-size:13px"><span>Volumetria (meta do dia): <b>${cfg.vol==null?'–':fmt(cfg.vol)}</b></span><span>Meta (pcts/h): <b>${meta0==null?'–':fmt(meta0)}</b></span>${k==='sort'?'@@NSINFO@@':''}</div>
+    <div class="row" style="gap:22px;margin-bottom:10px;font-size:13px"><span>Volumetria (meta do dia): <b>${cfg.vol==null?'–':fmt(cfg.vol)}</b></span><span>Meta (pcts/h): <b>${meta0==null?'–':fmt(meta0)}</b></span></div>
     <div class="tw"><table><thead><tr><th>Início</th><th>Fim</th><th>${cfg.rec}</th><th>Meta (pcts/h)</th><th>Produção</th><th>Acumulado</th><th>Diferença</th><th>Realizado ✎</th></tr></thead><tbody>`;
     const sl=[];const hmS=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
     R.rows.forEach((r,i)=>{const hr=cfg.fh(i)||['',''];const a=mins(hr[0]);let d=Math.round(dur(hr[0],hr[1])*60);const rec=num(cfg.fr(i))||0,mt=num(cfg.fm(i))||0;
@@ -854,7 +854,7 @@ function vControle(){
           if(o>0){acc+=o;const alvo=Math.round(r.nS*acc/tot);s.pNs+=alvo-dado;dado=alvo;s.hNs+=num(G[i].nsHc)||0;const pr=P[i]||{};s.mtNs=num(pr.nsSort)!=null?num(pr.nsSort):num(pr.sort);ultS=s;}});
         if(ultS&&dado<r.nS)ultS.pNs+=r.nS-dado;});
       sl.forEach(s=>{s.p+=s.pNs;s.rec+=s.hNs;});
-      const tNs=sl.reduce((a,s)=>a+(s.pNs||0),0);h=h.replace('@@NSINFO@@',`<span style="color:var(--ns)">HC e Produção = grade + N-SACA (NS)${tNs?' (N-SACA: <b>'+fmt(tNs)+'</b>)':' (o N-SACA entra quando tiver HC próprio)'}</span>`);}
+      }
     if(!S.ctlExtra)S.ctlExtra={};if(!S.ctlExtra[c])S.ctlExtra[c]={};if(!S.ctlExtra[c][k])S.ctlExtra[c][k]=[];
     const nAuto=sl.length;
     if(!S.ctlRec)S.ctlRec={};if(!S.ctlRec[c])S.ctlRec[c]={};if(!S.ctlRec[c][k])S.ctlRec[c][k]=[];
@@ -862,8 +862,8 @@ function vControle(){
     S.ctlExtra[c][k].forEach((x,j)=>{const d=dur(x.ini,x.fim);sl.push({extra:j,ini:x.ini,fim:x.fim,rec:num(x.rec),mt:num(x.mt),p:Math.round((num(x.rec)||0)*(num(x.mt)||0)*d)});});
     sl.forEach((s,i)=>{const p=s.p;ac+=p;const rz=num(S.realizado[c][k][i]);const pend=rz==null?null:ac-rz;
       const xb=`ctlExtra.${c}.${k}.${s.extra}`;
-      h+=s.extra!=null?`<tr style="background:#fffbea"><td>${inp(xb+'.ini','time')}</td><td>${inp(xb+'.fim','time')}</td><td>${inp(xb+'.rec','n','','0')}</td><td>${inp(xb+'.mt','n','','0')}</td>`:`<tr><td>${s.ini}</td><td>${s.fim}</td><td><div style="max-width:80px;margin:auto">${inp(`ctlRec.${c}.${k}.${i}`,'n','',s.base)}</div>${s.hNs?`<div style="font-size:10px;color:var(--ns);font-weight:700;line-height:1.1;margin-top:2px;white-space:nowrap" title="${fmt(s.base-s.hNs)} da grade + ${fmt(s.hNs)} do N-SACA">${fmt(s.base-s.hNs)}+${fmt(s.hNs)} NS</div>`:''}</td><td class="num">${fmt(s.mt)}${s.hNs?`<div style="font-size:10px;color:var(--ns);font-weight:700;line-height:1.1;white-space:nowrap" title="Meta do N-SACA (Resumo)">NS ${fmt(s.mtNs)}</div>`:''}</td>`;
-      h+=`<td class="num" ${s.pNs?`title="Grade ${fmt(p-s.pNs)} + N-SACA ${fmt(s.pNs)}"`:''}>${fmt(p)}${s.pNs?`<div style="font-size:10px;color:var(--ns);font-weight:700;line-height:1;white-space:nowrap">+${fmt(s.pNs)} NS</div>`:''}</td><td class="num">${fmt(ac)}</td>${difCell(rz,ac)}<td><div style="max-width:110px;margin:auto">${inp(`realizado.${c}.${k}.${i}`,'n','w')}</div></td></tr>`;});
+      h+=s.extra!=null?`<tr style="background:#fffbea"><td>${inp(xb+'.ini','time')}</td><td>${inp(xb+'.fim','time')}</td><td>${inp(xb+'.rec','n','','0')}</td><td>${inp(xb+'.mt','n','','0')}</td>`:`<tr><td>${s.ini}</td><td>${s.fim}</td><td><div style="max-width:80px;margin:auto">${inp(`ctlRec.${c}.${k}.${i}`,'n','',s.base)}</div></td><td class="num">${fmt(s.mt)}</td>`;
+      h+=`<td class="num" ${s.pNs?`title="Grade ${fmt(p-s.pNs)} + N-SACA ${fmt(s.pNs)}"`:''}>${fmt(p)}</td><td class="num">${fmt(ac)}</td>${difCell(rz,ac)}<td><div style="max-width:110px;margin:auto">${inp(`realizado.${c}.${k}.${i}`,'n','w')}</div></td></tr>`;});
     const rzs=S.realizado[c][k].map(num).filter(x=>x!=null),ult=rzs.length?rzs[rzs.length-1]:null,pct=cfg.vol?Math.min(100,(ult||0)/cfg.vol*100):0;
     h+=`</tbody><tfoot><tr><td class="lbl" colspan="4">Total produzido x Volumetria (meta)</td><td colspan="2">${fmt(ac)} / ${cfg.vol==null?'–':fmt(cfg.vol)}</td><td colspan="2">${ult!=null?('Realizado '+fmt(ult)+' · '+pct.toFixed(0)+'%'):''}</td></tr></tfoot></table></div><div class="bar"><i style="width:${pct}%"></i></div><div class="row" style="margin-top:8px;gap:6px"><button class="btn light" data-act="cx-add" data-c="${c}" data-k="${k}" data-ini="${sl.length?sl[sl.length-1].fim:''}" data-rec="${sl.length?(sl[sl.length-1].rec||0):0}" data-mt="${sl.length?(sl[sl.length-1].mt||0):0}">+ linha</button>${S.ctlExtra[c][k].length?`<button class="btn light" data-act="cx-del" data-c="${c}" data-k="${k}">− última linha</button>`:''}</div></div>`;});
   return h+`</div>`;
