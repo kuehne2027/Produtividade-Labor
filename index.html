@@ -840,7 +840,7 @@ function vControle(){
       ns:{nome:`N-SACA — SORTING`,rec:'HC',fr:i=>R.rows[i].nHc,fm:i=>{const p=P[i]||{};return num(p.nsSort)!=null?num(p.nsSort):num(p.sort);},fp:i=>R.rows[i].nS,fh:i=>G[i].sort,vol:num(v.nsaca)}}[k];
     const meta0=k==='sort'&&G[0]&&num(G[0].nsHc)!=null&&cfg.fm(0)!=null?cfg.fm(0)+(num((P[0]||{}).nsSort)!=null?num(P[0].nsSort):(num((P[0]||{}).sort)||0)):cfg.fm(0);let ac=0;
     h+=`<div class="card"><h2>${esc(cfg.nome)}${k==='ns'?` <span class="seg" style="margin-left:auto">${CICLOS.map(x=>`<button data-nsctl="${x}" class="${x===c?'on':''}" style="padding:5px 10px">${x}</button>`).join('')}</span>`:''}</h2>
-    <div class="row" style="gap:22px;margin-bottom:10px;font-size:13px"><span>Volumetria (meta do dia): <b>${cfg.vol==null?'–':fmt(cfg.vol)}</b></span><span>Meta (pcts/h): <b>${meta0==null?'–':fmt(meta0)}</b></span></div>
+    <div class="row" style="gap:22px;margin-bottom:10px;font-size:13px"><span>Volumetria (meta do dia): <b>${cfg.vol==null?'–':fmt(cfg.vol)}</b></span><span>Meta (pcts/h): <b>${meta0==null?'–':fmt(meta0)}</b>${meta0!=null&&meta0!==cfg.fm(0)?` <span style="color:var(--ns,#7c3aed);font-weight:700;font-size:12px">= ${fmt(cfg.fm(0))} Sorting + ${fmt(meta0-cfg.fm(0))} N-SACA</span>`:''}</span></div>
     <div class="tw"><table><thead><tr><th>Início</th><th>Fim</th><th>${cfg.rec}</th><th>Meta (pcts/h)</th><th>Produção</th><th>Acumulado</th><th>Diferença</th><th>Realizado ✎</th></tr></thead><tbody>`;
     const sl=[];const hmS=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
     R.rows.forEach((r,i)=>{const hr=cfg.fh(i)||['',''];const a=mins(hr[0]);let d=Math.round(dur(hr[0],hr[1])*60);const rec=num(cfg.fr(i))||0,mt=num(cfg.fm(i))||0;
