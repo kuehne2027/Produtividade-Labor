@@ -544,7 +544,7 @@ function calcCiclo(c){
   });
   if(!S.ajuste)S.ajuste={};if(!S.ajuste[c])S.ajuste[c]={buffered:null,etqBranca:null};
   const X=(num(S.ajuste[c].buffered)||0)+(num(S.ajuste[c].etqBranca)||0);
-  return {rows,X,tEb:aE,tPb:aP,tE:aE+X,tP:aP-X,tS:aS,tNP:aNP,tNS:aNS,tCE:aCE,tCP:aCP,tCS:aCS,tSort:aS};
+  return {rows,X,tEb:aE,tPb:aP,tE:aE+X,tP:aP-X,tS:aS,tNP:aNP,tNS:aNS,tCE:aCE,tCP:aCP,tCS:aCS,tSort:aS,tSortU:aS+rows.reduce((a,r,i)=>a+(num((g[i]||{}).nsHc)!=null?(r.nS||0):0),0)};
 }
 function expAplica(c,i){const g=(S.grid[c]||[])[i];if(!g)return false;
   const sel=(S.expSel||{})[c];if(sel&&sel.some(Boolean))return !!sel[i];
@@ -656,7 +656,7 @@ function legend(items){return `<div class="row" style="gap:14px;font-size:12.5px
 function ring(p,col,size){const r=size/2-7,C=2*Math.PI*r,v=Math.max(0,Math.min(1,p/100));
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#e8edf5" stroke-width="9"/>${v>0?'':'<!--'}<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*v} ${C}" transform="rotate(-90 ${size/2} ${size/2})"/>${v>0?'':'-->'}<text x="50%" y="48%" text-anchor="middle" font-size="${size/5}" font-weight="800" fill="#14213d">${Math.round(p)}%</text><text x="50%" y="66%" text-anchor="middle" font-size="10" fill="#64748b">do volume</text></svg>`;}
 function hhCalc(c,k){if(hhAuto(c))hhSync(c);const rows=hhRows(c,k);let aP=0,aR=0,plR=0,any=false;
-  const L=rows.map(r=>{const full=Math.round(dur(r.ini,r.fim)*60);const mi=num(r.min)!=null?Math.min(num(r.min),full||num(r.min)):full;const pl=Math.round((num(r.rec)||0)*(num(r.mt)||0)*mi/60);aP+=pl;const rz=num(r.real);if(rz!=null){aR+=rz;plR+=pl;any=true;}return {lbl:(r.ini||'')+'–'+(r.fim||''),ini:r.ini,pl,rz,rec:num(r.rec)||0};});
+  const L=rows.map(r=>{const full=Math.round(dur(r.ini,r.fim)*60);const mi=num(r.min)!=null?Math.min(num(r.min),full||num(r.min)):full;const pl=hhPlano(r,mi);aP+=pl;const rz=num(r.real);if(rz!=null){aR+=rz;plR+=pl;any=true;}return {lbl:(r.ini||'')+'–'+(r.fim||''),ini:r.ini,pl,rz,rec:num(r.rec)||0};});
   return {L,aP,aR,plR,any,vol:hhVol(c,k),pct:any&&plR?Math.round(aR/plR*100):null};}
 function dhhBars(L,col){
   const W=560,H=250,pl=44,pb=40,pt=26,n=Math.max(1,L.length);const mx=Math.max(1,...L.map(x=>Math.max(x.pl,x.rz||0)))*1.12;
@@ -717,28 +717,27 @@ function vDashHH(c){
 
 function vDash(){
   const D=CICLOS.map(c=>{const R=calcCiclo(c),v=S.volume[c],fim=fimSortOf(c,R);return {c,R,vol:num(v.pesca)||num(v.etq)||0,fim,peak:R.rows.reduce((m,r)=>Math.max(m,r.total),0),st:expStatus(c,fim)};});
-  const T=D.reduce((a,d)=>({e:a.e+d.R.tE,p:a.p+d.R.tP,s:a.s+d.R.tSort,v:a.v+d.vol,hc:a.hc+d.peak}),{e:0,p:0,s:0,v:0,hc:0});
+  const T=D.reduce((a,d)=>({e:a.e+d.R.tE,p:a.p+d.R.tP,s:a.s+d.R.tSortU,v:a.v+d.vol,hc:a.hc+d.peak}),{e:0,p:0,s:0,v:0,hc:0});
   const sel=S.dashCiclo&&CICLOS.includes(S.dashCiclo)?S.dashCiclo:S.cicloSel;
   const hoje=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
   const tile=(ic,l,v,s,col)=>`<div class="hx-tile"><div class="hx-ic" style="background:${col}">${ic}</div><div><div class="hx-l">${l}</div><div class="hx-v">${v}</div>${s?`<div class="hx-s">${s}</div>`:''}</div></div>`;
   let h=`<div class="hero"><div class="hero-top"><div><div class="hero-k">VISÃO GERAL DO DIA</div><div class="hero-t">Operação Meli</div><div class="hero-d">${hoje.charAt(0).toUpperCase()+hoje.slice(1)}</div></div>
    <div class="hero-pct">${ring(T.v?T.s/T.v*100:0,'#f2c14e',118).replace(/#14213d/g,'#fff').replace(/#64748b/g,'#cbd5e1').replace('#e8edf5','rgba(255,255,255,.15)')}</div></div>
    <div class="hx">${tile('🏷️','Etiquetagem',fmt(T.e),'todos os ciclos',COR.etq)}${tile('🎣','Pesca',fmt(T.p),'todos os ciclos',COR.pesca)}${tile('📦','Sorting total',fmt(T.s),'N-SACA já incluso',COR.sort)}${tile('👥','HC de pico',fmt(T.hc),'soma dos ciclos','#5b6b8c')}</div></div>`;
-  h+=`<div class="cy-grid">${D.map(d=>{const pc=d.vol?d.R.tSort/d.vol*100:0,col=pc>=100?'#16a34a':pc>=80?'#f59e0b':'#dc2626';
+  h+=`<div class="cy-grid">${D.map(d=>{const pc=d.vol?d.R.tSortU/d.vol*100:0,col=pc>=100?'#16a34a':pc>=80?'#f59e0b':'#dc2626';
     return `<div class="cy ${d.c===sel?'on':''}" data-dc="${d.c}"><div class="cy-h"><span class="cy-b">${d.c}</span><span class="cy-st ${d.st.cls}">${d.st.txt==='—'?'Sem horário de expedição':d.st.txt}</span></div>
      <div class="cy-m"><div>${ring(pc,col,104)}</div><div class="cy-l">
       <div><i style="background:${COR.etq}"></i>Etiquetagem<b>${fmt(d.R.tE)}</b></div>
       <div><i style="background:${COR.pesca}"></i>Pesca<b>${fmt(d.R.tP)}</b></div>
-      <div><i style="background:${COR.sort}"></i>Sorting<b>${fmt(d.R.tS)}</b></div>
-      <div><i style="background:${COR.ns}"></i>N-SACA<b>${fmt(d.R.tNS)}</b></div></div></div>
-     <div class="cy-f"><span>Total <b>${fmt(d.R.tSort)}</b> / ${fmt(d.vol)}</span><span>HC pico <b>${fmt(d.peak)}</b></span><span>Fim <b>${d.fim||'–'}</b></span></div></div>`;}).join('')}</div>`;
+      <div><i style="background:${COR.sort}"></i>Sorting + N-SACA<b>${fmt(d.R.tSortU)}</b></div></div></div>
+     <div class="cy-f"><span>Total <b>${fmt(d.R.tSortU)}</b> / ${fmt(d.vol)}</span><span>HC pico <b>${fmt(d.peak)}</b></span><span>Fim <b>${d.fim||'–'}</b></span></div></div>`;}).join('')}</div>`;
   // barras
-  const W=560,H=270,L=52,B=34,mx=Math.max(1,...D.map(d=>Math.max(d.R.tE,d.R.tP,d.R.tSort,d.vol)));
+  const W=560,H=270,L=52,B=34,mx=Math.max(1,...D.map(d=>Math.max(d.R.tE,d.R.tP,d.R.tSortU,d.vol)));
   const sc=v=>(H-B-18)*v/mx,gw=(W-L-10)/4,bw=Math.min(28,(gw-26)/3);
   let bars=`<defs>${[['ge',COR.etq],['gp',COR.pesca],['gs',COR.sort]].map(([id,c])=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".55"/></linearGradient>`).join('')}</defs>`;
   [0,.25,.5,.75,1].forEach(f=>{const tk=Math.round(mx*f),y=H-B-sc(tk);bars+=`<line x1="${L}" x2="${W-6}" y1="${y}" y2="${y}" stroke="#eef2f7" ${f?'stroke-dasharray="3 4"':''}/><text x="${L-8}" y="${y+3}" font-size="10" text-anchor="end" fill="#94a3b8">${fmt(tk)}</text>`;});
   D.forEach((d,i)=>{const x0=L+i*gw+(gw-3*bw-6)/2;if(d.c===sel)bars+=`<rect x="${L+i*gw+4}" y="8" width="${gw-8}" height="${H-B-8}" rx="10" fill="#f6f8fc"/>`;
-    [['Etiquetagem',d.R.tE,'url(#ge)'],['Pesca',d.R.tP,'url(#gp)'],['Total Sorting',d.R.tSort,'url(#gs)']].forEach(([n,v,c],k)=>{const hh=sc(Math.max(0,v)),x=x0+k*(bw+3),y=H-B-hh;
+    [['Etiquetagem',d.R.tE,'url(#ge)'],['Pesca',d.R.tP,'url(#gp)'],['Total Sorting',d.R.tSortU,'url(#gs)']].forEach(([n,v,c],k)=>{const hh=sc(Math.max(0,v)),x=x0+k*(bw+3),y=H-B-hh;
       bars+=`<path d="M${x},${H-B} V${y+Math.min(5,hh)} q0,-5 5,-5 h${bw-10} q5,0 5,5 V${H-B} Z" fill="${c}" data-tip="${d.c} · ${n}: ${fmt(v)}"/>`;});
     const yv=H-B-sc(d.vol);bars+=`<line x1="${x0-8}" x2="${x0+3*bw+14}" y1="${yv}" y2="${yv}" stroke="#0f172a" stroke-width="2" stroke-dasharray="5 4" data-tip="${d.c} · Volume: ${fmt(d.vol)}"/>`;
     bars+=`<text x="${x0+1.5*bw+3}" y="${H-12}" font-size="12.5" font-weight="800" text-anchor="middle" fill="${d.c===sel?'#0f2a44':'#64748b'}">${d.c}</text>`;});
@@ -880,10 +879,11 @@ function finCell(txt,i){
 
 function hhPuxar(c,k){const G=S.grid[c]||[],P=S.prod[c]||[],R=calcCiclo(c);
   const OV=((S.hhOv||{})[c]||{})[k]||{};
-  return G.map((g,i)=>{const hr=k==='etq'?g.etq:g.sort;if(!(dur(hr[0],hr[1])>0))return null;
+  return G.map((g,i)=>{const ns=k==='sort'&&num(g.nsHc)!=null&&R.rows[i]?{hNs:num(g.nsHc),pNs:R.rows[i].nS||0,mtNs:num((P[i]||{}).nsSort)!=null?num(P[i].nsSort):num((P[i]||{}).sort)}:{hNs:0,pNs:0,mtNs:null};const hr=k==='etq'?g.etq:g.sort;if(!(dur(hr[0],hr[1])>0))return null;
     const o=OV[i]||{};if(o.ini||o.fim||o.rec!=null){const ini=o.ini||hr[0],fim=o.fim||hr[1];const base=k==='etq'?R.rows[i].banc:R.rows[i].hc;
-      return {gi:i,ov:o,ini,fim,cIni:hr[0],cFim:hr[1],cRec:base,rec:o.rec!=null?o.rec:base,mt:num((P[i]||{})[k==='etq'?'etq':'sort']),min:(k==='sort'&&ini==='06:00'&&fim==='07:00')?50:null,real:null};}
-    return {gi:i,ov:{},cIni:hr[0],cFim:hr[1],cRec:k==='etq'?R.rows[i].banc:R.rows[i].hc,ini:hr[0],fim:hr[1],rec:k==='etq'?R.rows[i].banc:R.rows[i].hc,mt:num((P[i]||{})[k==='etq'?'etq':'sort']),min:Math.round(R.rows[i][k==='etq'?'dE':'dS']*60),real:null};}).filter(Boolean);}
+      return {...ns,gi:i,ov:o,ini,fim,cIni:hr[0],cFim:hr[1],cRec:base+ns.hNs,rec:o.rec!=null?o.rec:base+ns.hNs,mt:num((P[i]||{})[k==='etq'?'etq':'sort']),min:(k==='sort'&&ini==='06:00'&&fim==='07:00')?50:null,real:null};}
+    return {...ns,gi:i,ov:{},cIni:hr[0],cFim:hr[1],cRec:(k==='etq'?R.rows[i].banc:R.rows[i].hc)+ns.hNs,ini:hr[0],fim:hr[1],rec:(k==='etq'?R.rows[i].banc:R.rows[i].hc)+ns.hNs,mt:num((P[i]||{})[k==='etq'?'etq':'sort']),min:Math.round(R.rows[i][k==='etq'?'dE':'dS']*60),real:null};}).filter(Boolean);}
+function hhPlano(r,mi){const rec=num(r.rec)||0,mt=num(r.mt)||0;if(r.hNs){return Math.round(Math.max(0,rec-r.hNs)*mt*mi/60)+(r.pNs||0);}return Math.round(rec*mt*mi/60);}
 function hhRows(c,k){if(!S.hh)S.hh={};if(!S.hh[c])S.hh[c]={};if(!S.hh[c][k])S.hh[c][k]=[0,1,2].map(()=>({ini:'',fim:'',rec:null,mt:null,min:null,real:null}));return S.hh[c][k];}
 function hhAuto(c){if(!S.hhAuto)S.hhAuto={};return S.hhAuto[c]!==false;}
 function hhVolCiclo(c,k){const v=S.volume[c]||{};return k==='etq'?num(v.etq):(num(v.pesca)!=null?num(v.pesca):num(v.etq));}
@@ -900,7 +900,7 @@ function vHH(){
   [['etq','Etiquetagem','Bancadas','etq','🏷️'],['sort','Sorting','HC','sor','📦']].forEach(([k,nome,rec,cls,ic])=>{
     const vol=hhVol(c,k);const rows=hhRows(c,k);let aP=0,aR=0,anyR=false,plR=0;
     const linhas=rows.map((r,i)=>{const full=Math.round(dur(r.ini,r.fim)*60);const mi=num(r.min)!=null?Math.min(num(r.min),full||num(r.min)):full;
-      const pl=Math.round((num(r.rec)||0)*(num(r.mt)||0)*mi/60);aP+=pl;const rz=num(r.real);if(rz!=null){aR+=rz;anyR=true;plR+=pl;}
+      const pl=hhPlano(r,mi);aP+=pl;const rz=num(r.real);if(rz!=null){aR+=rz;anyR=true;plR+=pl;}
       return {r,i,full,mi,pl,aP,rz,aR:anyR?aR:null};});
     const pct=anyR&&plR?Math.round(aR/plR*100):null,pv=vol?Math.min(100,aR/vol*100):0;
     h+=`<div class="card hhcard hh-${cls}"><div class="hhhead"><div class="hhtit"><span class="pill" style="background:var(--${cls});color:#fff">${c}</span> ${ic} ${nome} <span class="tag">hora a hora</span></div>
@@ -915,7 +915,7 @@ function vHH(){
       <div class="hhprog"><div class="bar" style="height:10px;margin:0"><i style="width:${pv}%;background:var(--${cls})"></i></div><span>${vol?pv.toFixed(0)+'% do volume':''}</span></div>
       <div class="tw"><table class="hhtab"><thead><tr><th>Horário</th><th>Min.</th><th>${rec}</th><th>Meta/h</th><th>Planejado</th><th>Acum. plan.</th><th class="hhreal">Realizado ✎</th><th>Acum. real</th><th>Diferença</th><th>%</th></tr></thead><tbody>`;
     linhas.forEach(({r,i,full,mi,pl,aP:ap,rz,aR:ar})=>{const b=`hh.${c}.${k}.${i}`;const pc=rz!=null&&pl?Math.round(rz/pl*100):null;
-      h+=`<tr class="${rz==null?'':pc>=100?'hhok':'hhbad'}">`+(auto?`<td><div class="hhtm">${hov(c,k,r,'ini')}<span>–</span>${hov(c,k,r,'fim')}</div></td><td class="num">${fmt(mi)}</td><td><div style="max-width:80px;margin:auto">${hov(c,k,r,'rec')}</div></td><td class="num">${fmt(num(r.mt)||0)}</td>`
+      h+=`<tr class="${rz==null?'':pc>=100?'hhok':'hhbad'}">`+(auto?`<td><div class="hhtm">${hov(c,k,r,'ini')}<span>–</span>${hov(c,k,r,'fim')}</div></td><td class="num">${fmt(mi)}</td><td><div style="max-width:80px;margin:auto">${hov(c,k,r,'rec')}</div></td><td class="num">${fmt((num(r.mt)||0)+(r.hNs?(r.mtNs||0):0))}</td>`
         :`<td><div class="hhtm">${inp(b+'.ini','time')}<span>–</span>${inp(b+'.fim','time')}</div></td><td><div style="max-width:70px;margin:auto">${inp(b+'.min','n','',full)}</div></td><td><div style="max-width:80px;margin:auto">${inp(b+'.rec','n','','0')}</div></td><td><div style="max-width:90px;margin:auto">${inp(b+'.mt','n','','0')}</div></td>`)
       +`<td class="num"><b>${fmt(pl)}</b></td><td class="num" style="color:#64748b">${fmt(ap)}</td><td class="hhreal"><div style="max-width:120px;margin:auto">${inp(b+'.real','n','w')}</div></td><td class="num" style="color:#64748b">${ar==null||rz==null?'–':fmt(ar)}</td>${difCell(rz,pl)}<td class="num">${pc==null?'–':`<b style="color:${pc>=100?'#1d4ed8':'#b91c1c'}">${pc}%</b>`}</td></tr>`;});
     h+=`</tbody><tfoot><tr><td class="lbl" colspan="4">Total</td><td>${fmt(aP)}</td><td></td><td>${anyR?fmt(aR):'–'}</td><td></td><td></td><td>${pct==null?'–':pct+'%'}</td></tr></tfoot></table></div>${k==='sort'?'<div class="note">Sorting: da <b>2ª hora em diante</b>, digite o <b>valor acumulado</b> no próprio campo do Realizado — ao sair do campo o app desconta o que já foi lançado nas horas anteriores e deixa só o real da hora (ex.: 1ª hora 1.500; na 2ª digite 4.200 → fica 2.700).</div>':''}
