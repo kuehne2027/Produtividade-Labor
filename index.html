@@ -2100,7 +2100,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 function irPara(k){tab=k;try{history.replaceState(null,'','#'+k);}catch(_){}render();window.scrollTo(0,0);document.body.classList.remove('sbopen');}
 /* ---- Assistente Marcelo Magalhães ---- */
 const MM_ACOES=[['↻','Ciclo','grade hora a hora',()=>irPara('ciclo')],['✓','Controle','de produtividade',()=>irPara('controle')],['⏱','Hora a Hora','lançar realizado',()=>irPara('horahora')],['▣','Handheld','retirar / devolver',()=>irPara('handheld')]];
-function mmBubble(){const b=$('#mmBubble');if(b)b.innerHTML=`${knSaud()}${knNome()?', <b>'+esc(knNome())+'</b>':''}! Sou o <b>Marcelo</b>. Posso abrir qualquer aba e te passar os números do dia. É só pedir.`;}
+function mmBubble(){const b=$('#mmBubble');if(b)b.innerHTML=`${knSaud()}${knNome()?', <b>'+esc(knNome())+'</b>':''}! Sou o <b>Marcelo Magalhães</b>. Posso abrir qualquer aba e te passar os números do dia. É só pedir.`;}
 $('#mmActions').innerHTML=MM_ACOES.map(([ic,t,s],i)=>`<button class="mm-act" type="button" data-mma="${i}"><span class="aic">${ic}</span><span>${t}<br><small style="font-weight:500;color:#8ea8c2">${s}</small></span></button>`).join('');
 function mmAbrir(v){document.body.classList.toggle('mmopen',v);$('#mmPanel').setAttribute('aria-hidden',v?'false':'true');navLS('kn-labor-mm',v?'1':'0');if(v){mmBubble();sbSys();setTimeout(()=>$('#mmInput').focus(),250);}}
 $('#mmFab').onclick=()=>mmAbrir(!document.body.classList.contains('mmopen'));$('#mmClose').onclick=()=>mmAbrir(false);
