@@ -611,7 +611,7 @@ body.sbauto .sb-collapse{transform:rotate(180deg)}
       <button class="btn" id="btnTema" title="Trocar entre tema claro e escuro">🌙 Escuro</button>
       <button class="btn" id="btnZerar" title="Zera as quantidades de pessoas de todos os ciclos">↺ <span>Zerar</span></button>
     </div>
-    <div class="tb-user" id="tbUser" title="Clique para mudar o nome da saudação"><div class="tb-av" id="tbAv">IS</div><div class="tb-meta"><b id="tbHello">Olá, Isis!</b><span>Controle KN</span></div></div>
+    <div class="tb-user" id="tbUser" title="Clique para mudar o nome da saudação"><div class="tb-av" id="tbAv">KN</div><div class="tb-meta"><b id="tbHello">Olá!</b><span>Controle KN</span></div></div>
   </div>
 </header>
 <main id="app"></main>
@@ -2061,15 +2061,15 @@ $('#sbMenu').onclick=()=>document.body.classList.toggle('sbopen');
 $('#sbBack').onclick=()=>document.body.classList.remove('sbopen');
 if(navLS('kn-labor-sbmini')==='1')document.body.classList.add('sbmini');
 /* ---- nome / saudação ---- */
-function knNome(){return (navLS('kn-labor-nome')||'Isis').trim()||'Isis';}
+function knNome(){const v=(navLS('kn-labor-nome')||'').trim();return /^isis$/i.test(v)?'':v;}
 function knIniciais(n){const p=n.trim().split(/\s+/);return ((p[0]||'')[0]||'').toUpperCase()+((p[1]||p[0]||'')[p[1]?0:1]||'').toUpperCase();}
 function knSaud(){const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';}
-function knAtualizarNome(){const n=knNome();$('#tbHello').textContent='Olá, '+n+'!';$('#tbAv').textContent=knIniciais(n);mmBubble();}
-$('#tbUser').onclick=()=>{modal(`<h3 style="margin:0 0 8px">👋 Saudação</h3><div class="note" style="margin:0 0 8px">Nome que aparece no "Olá" e que o Marcelo usa para falar com você (fica só neste aparelho).</div>
+function knAtualizarNome(){const n=knNome();$('#tbHello').textContent=n?'Olá, '+n+'!':'Olá!';$('#tbAv').textContent=n?knIniciais(n):'KN';mmBubble();}
+$('#tbUser').onclick=()=>{modal(`<h3 style="margin:0 0 8px">👋 Saudação</h3><div class="note" style="margin:0 0 8px">Se quiser, coloque um nome para aparecer no "Olá" e na mensagem do Marcelo (fica só neste aparelho). Deixe em branco para não aparecer nome.</div>
   <input id="knNomeIn" type="text" value="${esc(knNome())}" style="width:100%;font-size:16px;padding:10px">
   <div class="row" style="gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn light" data-close>Cancelar</button><button class="btn gold" id="knNomeOk">Salvar</button></div>`);
   setTimeout(()=>{const i=$('#knNomeIn');if(i){i.focus();i.select();}},50);};
-document.addEventListener('click',e=>{if(e.target.closest('#knNomeOk')){const v=($('#knNomeIn')||{}).value||'';navLS('kn-labor-nome',v.trim()||'Isis');const c=document.querySelector('#modalBox [data-close]');if(c)c.click();knAtualizarNome();toast('Saudação atualizada.');}});
+document.addEventListener('click',e=>{if(e.target.closest('#knNomeOk')){const v=($('#knNomeIn')||{}).value||'';navLS('kn-labor-nome',v.trim());const c=document.querySelector('#modalBox [data-close]');if(c)c.click();knAtualizarNome();toast('Saudação atualizada.');}});
 /* ---- status no menu (online / só neste aparelho) ---- */
 function sbSys(){const d=$('#sbDot');if(!d)return;const on=typeof SY!=='undefined'&&SY.ok;d.classList.toggle('on',!!on);
   $('#sbSysT').textContent=on?'Sistema online':'Só neste aparelho';
@@ -2100,7 +2100,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 function irPara(k){tab=k;try{history.replaceState(null,'','#'+k);}catch(_){}render();window.scrollTo(0,0);document.body.classList.remove('sbopen');}
 /* ---- Assistente Marcelo Magalhães ---- */
 const MM_ACOES=[['↻','Ciclo','grade hora a hora',()=>irPara('ciclo')],['✓','Controle','de produtividade',()=>irPara('controle')],['⏱','Hora a Hora','lançar realizado',()=>irPara('horahora')],['▣','Handheld','retirar / devolver',()=>irPara('handheld')]];
-function mmBubble(){const b=$('#mmBubble');if(b)b.innerHTML=`${knSaud()}, <b>${esc(knNome())}</b>! Sou o <b>Marcelo</b>. Posso abrir qualquer aba e te passar os números do dia. É só pedir.`;}
+function mmBubble(){const b=$('#mmBubble');if(b)b.innerHTML=`${knSaud()}${knNome()?', <b>'+esc(knNome())+'</b>':''}! Sou o <b>Marcelo</b>. Posso abrir qualquer aba e te passar os números do dia. É só pedir.`;}
 $('#mmActions').innerHTML=MM_ACOES.map(([ic,t,s],i)=>`<button class="mm-act" type="button" data-mma="${i}"><span class="aic">${ic}</span><span>${t}<br><small style="font-weight:500;color:#8ea8c2">${s}</small></span></button>`).join('');
 function mmAbrir(v){document.body.classList.toggle('mmopen',v);$('#mmPanel').setAttribute('aria-hidden',v?'false':'true');navLS('kn-labor-mm',v?'1':'0');if(v){mmBubble();sbSys();setTimeout(()=>$('#mmInput').focus(),250);}}
 $('#mmFab').onclick=()=>mmAbrir(!document.body.classList.contains('mmopen'));$('#mmClose').onclick=()=>mmAbrir(false);
@@ -2109,7 +2109,7 @@ function mmMsg(q,t){const c=$('#mmChat');const d=document.createElement('div');d
 function mmCiclo(n){const m=n.match(/\b(am|pm|sd|cpm|am0)\b/);if(!m)return null;const c=m[1].toUpperCase();return CICLOS.includes(c)?c:(c==='AM0'&&CICLOS.includes('CPM')?'CPM':null);}
 function mmResponder(q){const n=knN(q).trim();if(!n)return;
   const c=mmCiclo(n)||S.cicloSel;
-  if(/^(oi|ola|bom dia|boa tarde|boa noite|e ai)/.test(n))return `${knSaud()}, ${knNome()}! Em que posso ajudar?`;
+  if(/^(oi|ola|bom dia|boa tarde|boa noite|e ai)/.test(n))return `${knSaud()}${knNome()?', '+knNome():''}! Em que posso ajudar?`;
   if(/(abrir|abre|ir para|vai para|mostrar|mostra|ver )/.test(n)||TABS.some(([k,l])=>n===knN(l))){
     let best=null,score=0;TABS.forEach(([k,l])=>{const w=knN(l).split(/\s+/).filter(x=>x.length>2);const sc=w.filter(x=>n.includes(x)).length/(w.length||1);if(sc>score){score=sc;best=k;}});
     if(/hora a hora/.test(n)&&/dash/.test(n))best='dashhh';else if(/hora a hora/.test(n))best='horahora';
